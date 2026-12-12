@@ -7,9 +7,10 @@
 FROM mongo:7 AS build
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends curl ca-certificates gnupg openssl \
- && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
- && apt-get install -y --no-install-recommends nodejs \
+ && apt-get install -y --no-install-recommends curl ca-certificates xz-utils openssl \
+ && curl -fsSL https://nodejs.org/dist/v22.14.0/node-v22.14.0-linux-x64.tar.xz -o /tmp/node.tar.xz \
+ && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 \
+ && rm /tmp/node.tar.xz \
  && npm install -g pnpm@10 \
  && rm -rf /var/lib/apt/lists/*
 
@@ -26,14 +27,21 @@ COPY server ./server
 # Same-origin API: the Express server serves both /api and the built client.
 ENV VITE_API_BASE_URL=/api
 RUN pnpm --filter ./client build
-RUN pnpm --filter ./server build
+# Prisma's postinstall cannot generate the client during pnpm install because
+# the schema is not copied yet — generate it explicitly before tsc builds the
+# server, otherwise types like MaintenanceStatus / PrismaClientKnownRequestError
+# are missing.
 RUN cd server && pnpm exec prisma generate
+RUN pnpm --filter ./server build
 
 # ---------------------------------------------------------------------------
 FROM mongo:7
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends curl ca-certificates openssl \
+ && apt-get install -y --no-install-recommends curl ca-certificates xz-utils openssl \
+ && curl -fsSL https://nodejs.org/dist/v22.14.0/node-v22.14.0-linux-x64.tar.xz -o /tmp/node.tar.xz \
+ && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 \
+ && rm /tmp/node.tar.xz \
  && npm install -g pnpm@10 \
  && mkdir -p /data/db /var/log/mongodb /app/server/private-uploads \
  && rm -rf /var/lib/apt/lists/*
