@@ -16,8 +16,8 @@ i18n
     backend: {
       // `?rev=` busts any stale i18next/HTTP caches so newly added
       // translation keys (e.g. driver_form.*, teacher_dashboard.*, the
-      // fleet/attendance blocks) are picked up on reload.
-      loadPath: "/locale/{{lng}}/{{ns}}.json?rev=9",
+      // fleet/attendance/results blocks) are picked up on reload.
+      loadPath: "/locale/{{lng}}/{{ns}}.json?rev=10",
     },
     detection: {
       order: [

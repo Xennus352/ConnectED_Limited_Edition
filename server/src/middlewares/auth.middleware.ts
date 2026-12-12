@@ -49,12 +49,12 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
 
     const user = await delegates[payload.model]?.findUnique({
       where: { id: payload.sub },
-      select: { id: true, role: true, isActive: true, isBanned: true },
+      select: { id: true, role: true, isActive: true, isBanned: true, status: true },
     });
 
     if (!user) throw unauthorized("Your account no longer exists");
-    if (user.isBanned === true) {
-      throw unauthorized("Your account has been banned");
+    if (user.isBanned === true || String(user.status || "").toLowerCase() === "suspended") {
+      throw unauthorized("Your account has been suspended");
     }
     if (user.isActive === false) throw unauthorized("Your account is disabled");
 

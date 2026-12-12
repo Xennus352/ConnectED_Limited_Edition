@@ -30,7 +30,7 @@ const FILTERS: Array<{ key: string; category: DriverAlertCategory | "ALL" }> = [
   { key: "driver_alerts.gps", category: "GPS" },
   { key: "driver_alerts.trip", category: "TRIP" },
   { key: "driver_alerts.maintenance", category: "MAINTENANCE" },
-  { key: "driver_alerts.incident", category: "INCIDENT" },
+  { key: "driver_alerts.incidents", category: "INCIDENT" },
   { key: "driver_alerts.system", category: "SYSTEM" },
 ];
 
@@ -79,6 +79,15 @@ const timeAgo = (ms: number): string => {
   if (hours < 24) return `${hours}h`;
   return `${Math.round(hours / 24)}d`;
 };
+
+const translateAlert = (
+  t: (key: string) => string,
+  key: string,
+  values?: Record<string, string | number>
+) => Object.entries(values ?? {}).reduce(
+  (text, [name, value]) => text.split(`{{${name}}}`).join(String(value)),
+  t(key)
+);
 
 const DriverAlertsPage: React.FC = () => {
   const { t } = useTranslation();
@@ -209,15 +218,15 @@ const AlertRow: React.FC<{
       <div className='min-w-0 flex-1'>
         <div className='flex items-start justify-between gap-2'>
           <span className='text-sm font-semibold leading-snug'>
-            {t(alert.titleKey, alert.titleValues)}
+            {translateAlert(t, alert.titleKey, alert.titleValues)}
           </span>
-          <span className='ml-auto shrink-0 text-[11px] tabular-nums text-muted-foreground'>
+          <span className='ml-auto shrink-0 text-[13px] tabular-nums text-muted-foreground'>
             {timeAgo(alert.time)}
           </span>
         </div>
         {alert.descriptionKey ? (
           <p className='mt-0.5 line-clamp-2 text-xs text-muted-foreground'>
-            {t(alert.descriptionKey, alert.descriptionValues)}
+            {translateAlert(t, alert.descriptionKey, alert.descriptionValues)}
           </p>
         ) : null}
         <AlertAction alert={alert} onReport={onReport} />

@@ -57,7 +57,7 @@ const DataTableUserInfo: React.FC<DataTableUserInfoProps> = ({
       </PhotoProvider>
       <div>
         <Link to={`/list/${path}/${user?._id}`}>
-          <h4 className='text-[16px] font-bold capitalize hover:underline hover:text-primary'>
+          <h4 className='text-[17px] font-bold capitalize hover:underline hover:text-primary'>
             {user?.fullName}
           </h4>
         </Link>

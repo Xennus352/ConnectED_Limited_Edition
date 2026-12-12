@@ -12,7 +12,7 @@
  *   - IDLE / STOPPED vehicles stay parked but keep reporting periodically,
  *     so they read as "connected" instead of drifting to "offline".
  *
- * Opt-in via FLEET_SIMULATION_ENABLED (default true) and isolated from the
+ * Opt-in via FLEET_SIMULATION_ENABLED (default false) and isolated from the
  * real GPS ingest path: when a real driver posts a fix the bus turns RUNNING
  * and simply keeps getting simulated movement that matches its real route.
  */

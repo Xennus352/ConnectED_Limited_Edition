@@ -28,6 +28,7 @@ import {
   DateText,
   MoneyText,
 } from "@/components/views/list/shared/fleet-badges";
+import { CURRENCY_PREFIX } from "@/constants/transport";
 
 const useMaintenanceColumns = () => {
   const { t } = useTranslation();
@@ -131,7 +132,9 @@ const useMaintenanceColumns = () => {
       header: ({ column }) => (
         <ColumnHeader column={column} title='maintenance_totalCost' />
       ),
-      cell: ({ row }) => <MoneyText value={row.original.totalCost} prefix='$ ' />,
+      cell: ({ row }) => (
+        <MoneyText value={row.original.totalCost} prefix={CURRENCY_PREFIX} />
+      ),
     },
     {
       id: "actions",

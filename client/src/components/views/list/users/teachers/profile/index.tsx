@@ -6,7 +6,6 @@ import {
   InfoCards,
   Shortcuts,
   Performance,
-  Announcements,
 } from "./customs";
 import Loading from "./loading";
 import { Section } from "@/components/layout";
@@ -40,9 +39,6 @@ const TeacherProfileView: React.FC = () => {
 
           {/* Performance Section */}
           <Performance />
-
-          {/* Announcements Section */}
-          <Announcements />
         </div>
       </div>
     </Section>

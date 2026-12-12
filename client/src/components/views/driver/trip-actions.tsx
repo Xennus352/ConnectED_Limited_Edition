@@ -352,7 +352,7 @@ const SummaryCell: React.FC<{
   icon: React.ReactNode;
 }> = ({ label, value, icon }) => (
   <div className='rounded-lg border bg-muted/40 px-3 py-2'>
-    <div className='flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground'>
+    <div className='flex items-center gap-1 text-[13px] font-medium uppercase tracking-wide text-muted-foreground'>
       {icon}
       {label}
     </div>

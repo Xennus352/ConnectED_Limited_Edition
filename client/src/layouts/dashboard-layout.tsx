@@ -8,6 +8,7 @@ import ModalVisibility from "@/components/modals";
 import { AppSidebar, Navbar } from "@/components/layout";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { DriverBottomNav } from "@/components/views/driver/driver-bottom-nav";
+import { DriverGpsBroadcast } from "@/components/views/driver/gps-broadcast";
 import { TUser } from "@/interfaces/user";
 
 const DashboardLayout: React.FC = () => {
@@ -29,6 +30,7 @@ const DashboardLayout: React.FC = () => {
       <ModalVisibility />
       <SidebarInset>
         <Navbar />
+        {isDriver ? <DriverGpsBroadcast key={user?._id} /> : null}
         <main
           className={`flex min-w-0 flex-1 flex-col gap-4 overflow-x-clip bg-background p-5 ${
             isDriver ? "pb-24 lg:pb-5" : ""

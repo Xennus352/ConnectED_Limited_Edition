@@ -8,7 +8,6 @@ import {
   ClassFormModal,
   RoomFormModal,
   LessonFormModal,
-  ResultFormModal,
   SubjectFormModal,
   AssignmentFormModal,
   AnnouncementFormModal,
@@ -44,7 +43,6 @@ const ModalVisibility: React.FC = () => {
       <EventFormModal />
       <ClassFormModal />
       <RoomFormModal />
-      <ResultFormModal />
       <LessonFormModal />
       <SubjectFormModal />
       <BookDetailsModal />

@@ -12,14 +12,14 @@ const useChartFeatures = () => {
   const colors =
     themeMode === "light"
       ? {
-          total: "hsl(210 33% 96%)",
-          boys: "hsl(var(--accent-strong))",
-          girls: "hsl(var(--warning))",
+          total: "hsl(190 30% 96%)",
+          boys: "hsl(var(--accent-primary))",
+          girls: "hsl(190 72% 55%)",
         }
       : {
-          total: "hsl(215 9% 9%)",
-          boys: "hsl(var(--accent-strong))",
-          girls: "hsl(var(--warning))",
+          total: "hsl(215 24% 18%)",
+          boys: "hsl(var(--accent-primary))",
+          girls: "hsl(190 72% 55%)",
         };
 
   const data = ({ boys, girls }: IDataPropsI) => [

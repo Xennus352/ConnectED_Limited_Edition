@@ -51,8 +51,8 @@ function FleetDataTable<TData>({
   });
 
   return (
-    <div className='min-w-[1200px]'>
-      <div className='flex items-center justify-between py-4'>
+    <div className='w-full min-w-0'>
+      <div className='flex flex-wrap items-center justify-between gap-3 py-4'>
         <SearchInput table={table} loading={loading} />
         <div className='flex items-center gap-2 md:gap-3'>
           {statusOptions && statusOptions.length > 0 && (
@@ -68,11 +68,11 @@ function FleetDataTable<TData>({
         </div>
       </div>
 
-      <div className='rounded-md border min-h-[740px]'>
+      <div className='relative w-full min-w-0'>
         {loading ? (
           <TableLoading columns={columns.length} />
         ) : (
-          <Table>
+          <Table className='min-w-[880px]'>
             <TableHeader table={table} />
             <TableBody table={table} columns={columns} />
           </Table>

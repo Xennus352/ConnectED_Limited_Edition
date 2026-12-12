@@ -57,7 +57,7 @@ const AnnouncementCards: React.FC<PropsI> = ({
               </p>
               <div className='flex items-center justify-end'>
                 <time className="text-sm">
-                  {formatDate(date, "dd MMM YYY")}
+                  {formatDate(date, "dd MMM yyyy")}
                 </time>
               </div>
             </Card>

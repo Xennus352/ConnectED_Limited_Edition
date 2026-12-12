@@ -8,13 +8,8 @@ import { isObjectId } from "../../lib/query";
 import { mapDoc, stripSecrets } from "../../lib/serialize";
 import { buildData, idOf, WriteOptions } from "../../lib/write";
 import { crudRouter } from "../shared/crud";
-import {
-  ADMIN_ROLES,
-  STAFF_ROLES,
-  assertAdmin,
-  pushScope,
-  teacherClassIds,
-} from "../../lib/authz";
+import { ADMIN_ROLES, STAFF_ROLES, assertAdmin, pushScope } from "../../lib/authz";
+import { teacherScope } from "../../lib/teaching";
 
 /** Hashes the incoming password and never lets an empty one through. */
 const withPassword = async (
@@ -50,8 +45,8 @@ const peopleAuthz = {
  */
 const studentReadScope = async (req: any, where: Record<string, any>) => {
   if (req.user?.role !== "teacher") return;
-  const scope = await teacherClassIds(req.user.id);
-  pushScope(where, { classId: { in: [...scope] } });
+  const scope = await teacherScope(req.user.id);
+  pushScope(where, { classId: { in: scope.classIds } });
 };
 
 /**
@@ -60,9 +55,9 @@ const studentReadScope = async (req: any, where: Record<string, any>) => {
  */
 const parentReadScope = async (req: any, where: Record<string, any>) => {
   if (req.user?.role !== "teacher") return;
-  const scope = await teacherClassIds(req.user.id);
+  const scope = await teacherScope(req.user.id);
   const students = await prisma.student.findMany({
-    where: { classId: { in: [...scope] } },
+    where: { classId: { in: scope.classIds } },
     select: { parentId: true },
   });
   const parentIds = students
@@ -203,8 +198,8 @@ export const studentsRouter = crudRouter({
     readScope: studentReadScope,
     readOneScope: async (req, doc) => {
       if (req.user?.role !== "teacher") return;
-      const scope = await teacherClassIds(req.user.id);
-      if (doc.classId && !scope.has(String(doc.classId))) {
+      const scope = await teacherScope(req.user.id);
+      if (doc.classId && !scope.classIds.includes(String(doc.classId))) {
         throw forbidden("You do not have access to this student");
       }
     },

@@ -32,7 +32,7 @@ export const FreshnessBadge: React.FC<FreshnessBadgeProps> = ({
 
   return (
     <span
-      className='inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] font-medium'
+      className='inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium'
       style={{ color: FRESHNESS_COLOR[freshness] }}
     >
       <span

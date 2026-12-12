@@ -9,6 +9,7 @@ import useTransportValidation from "@/validations/transport";
 import { InputField, SelectField, TextareaField, DateField } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/tools";
+import { FUEL_GRADE_OPTIONS } from "@/constants/transport";
 
 const FuelForm: React.FC = () => {
   const {
@@ -61,7 +62,38 @@ const FuelForm: React.FC = () => {
               placeholder={t("fuel_form.select_driver")}
               value={props.values.driverId}
             />
-            <DateField name='date' label={t("fuel_form.date")} />
+            <div className='grid grid-cols-1 md:grid-cols-2 gap-x-4'>
+              <SelectField
+                name='fuelGrade'
+                label={t("fuel_form.fuelGrade")}
+                options={[
+                  { value: "", label: t("fuel_form.select_fuelGrade") },
+                  ...FUEL_GRADE_OPTIONS.map((grade) => ({
+                    value: grade.value,
+                    label: grade.label,
+                  })),
+                ]}
+                placeholder={t("fuel_form.select_fuelGrade")}
+                value={props.values.fuelGrade}
+                setState={(value: string) => {
+                  // Picking a grade fills the standard pump price for that
+                  // grade (still editable) and refreshes the computed total.
+                  const grade = FUEL_GRADE_OPTIONS.find(
+                    (item) => item.value === value
+                  );
+                  if (!grade) return;
+                  props.setFieldValue("pricePerLiter", String(grade.pricePerLiter));
+                  const liters = Number(props.values.liters);
+                  if (Number.isFinite(liters) && liters > 0) {
+                    props.setFieldValue(
+                      "totalCost",
+                      String(Math.round(liters * grade.pricePerLiter))
+                    );
+                  }
+                }}
+              />
+              <DateField name='date' label={t("fuel_form.date")} />
+            </div>
             <InputField
               type='number'
               name='liters'

@@ -61,55 +61,58 @@ const handlePageChange = (newPageIndex: number) => {
 };
 
 return (
-    <div className="flex items-center justify-between space-x-4 py-4">
+    <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
       {/* Rows per page dropdown */}
       <RowsPerPage pageSize={pageSize} table={table} />
 
-      <div className="flex items-center">
-        <span className="mx-3">
-          {t("data-table.page")} {currentPage} / {totalPages} ({total}{" "}
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
+        <span className="text-xs font-medium tabular-nums text-muted-foreground">
+          {t("data-table.page")} {currentPage} / {Math.max(1, totalPages)} ({total}{" "}
           {t("data-table.items")})
         </span>
 
-        {/* First Page */}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => handlePageChange(0)}
-          disabled={currentPage === 1}
-        >
-          <ChevronsLeft />
-        </Button>
-
-        {/* Previous Page */}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => handlePageChange(currentPage - 2)}
-          disabled={currentPage === 1}
-        >
-          <ChevronLeft />
-        </Button>
-
-        {/* Next Page */}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => handlePageChange(currentPage)}
-          disabled={currentPage === totalPages}
-        >
-          <ChevronRight />
-        </Button>
-
-        {/* Last Page */}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => handlePageChange(totalPages - 1)}
-          disabled={currentPage === totalPages}
-        >
-          <ChevronsRight />
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button
+            variant="outline"
+            size="sm"
+            className="size-8 p-0"
+            onClick={() => handlePageChange(0)}
+            disabled={currentPage <= 1}
+            aria-label="First page"
+          >
+            <ChevronsLeft className="size-4" />
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="size-8 p-0"
+            onClick={() => handlePageChange(currentPage - 2)}
+            disabled={currentPage <= 1}
+            aria-label="Previous page"
+          >
+            <ChevronLeft className="size-4" />
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="size-8 p-0"
+            onClick={() => handlePageChange(currentPage)}
+            disabled={currentPage >= totalPages || totalPages <= 1}
+            aria-label="Next page"
+          >
+            <ChevronRight className="size-4" />
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="size-8 p-0"
+            onClick={() => handlePageChange(totalPages - 1)}
+            disabled={currentPage >= totalPages || totalPages <= 1}
+            aria-label="Last page"
+          >
+            <ChevronsRight className="size-4" />
+          </Button>
+        </div>
       </div>
     </div>
   );

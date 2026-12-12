@@ -22,7 +22,7 @@ const humanizePrisma = (error: any): ApiError | null => {
       case "P2014":
         return new ApiError(400, "The supplied relation does not exist");
       default:
-        return new ApiError(400, error.message);
+        return new ApiError(400, process.env.NODE_ENV === "production" ? "Database operation failed" : error.message);
     }
   }
 

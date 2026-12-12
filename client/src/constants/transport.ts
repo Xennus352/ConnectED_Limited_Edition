@@ -1,5 +1,8 @@
 /** Option lists shared by the transport-management forms and filters. */
 
+/** Every monetary amount in the transport module is in Myanmar Kyat (MMK). */
+export const CURRENCY_PREFIX = "MMK ";
+
 export const BUS_STATUS_OPTIONS = [
   { value: "OFFLINE", label: "Offline" },
   { value: "IDLE", label: "Idle" },
@@ -22,6 +25,18 @@ export const BUS_FUEL_TYPE_OPTIONS = [
   { value: "HYBRID", label: "Hybrid" },
   { value: "CNG", label: "CNG" },
   { value: "LPG", label: "LPG" },
+];
+
+/**
+ * Fuel grades sold at the pump and their price per litre in MMK. Selecting a
+ * grade in the fuel form fills the price; keep these values in sync with
+ * `FUEL_GRADES` in server/src/modules/transportation/management.ts.
+ */
+export const FUEL_GRADE_OPTIONS = [
+  { value: "RON_92", label: "92 RON", pricePerLiter: 4750 },
+  { value: "RON_95", label: "95 RON", pricePerLiter: 4925 },
+  { value: "DIESEL", label: "Diesel", pricePerLiter: 5155 },
+  { value: "PREMIUM", label: "Premium", pricePerLiter: 5730 },
 ];
 
 export const TRIP_TYPE_OPTIONS = [

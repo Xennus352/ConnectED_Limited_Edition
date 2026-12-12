@@ -1,81 +1,151 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-    darkMode: ["class"],
-    content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],
+  darkMode: ["class"],
+  content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],
   theme: {
-  	extend: {
-  		borderRadius: {
-  			lg: 'var(--radius)',
-  			md: 'calc(var(--radius) - 2px)',
-  			sm: 'calc(var(--radius) - 4px)'
-  		},
-  		colors: {
-  			background: 'hsl(var(--background))',
-  			foreground: 'hsl(var(--foreground))',
-  			card: {
-  				DEFAULT: 'hsl(var(--card))',
-  				foreground: 'hsl(var(--card-foreground))'
-  			},
-  			popover: {
-  				DEFAULT: 'hsl(var(--popover))',
-  				foreground: 'hsl(var(--popover-foreground))'
-  			},
-  			primary: {
-  				DEFAULT: 'hsl(var(--primary))',
-  				foreground: 'hsl(var(--primary-foreground))'
-  			},
-  			secondary: {
-  				DEFAULT: 'hsl(var(--secondary))',
-  				foreground: 'hsl(var(--secondary-foreground))'
-  			},
-  			muted: {
-  				DEFAULT: 'hsl(var(--muted))',
-  				foreground: 'hsl(var(--muted-foreground))'
-  			},
-  			accent: {
-  				DEFAULT: 'hsl(var(--accent))',
-  				foreground: 'hsl(var(--accent-foreground))'
-  			},
-  			destructive: {
-  				DEFAULT: 'hsl(var(--destructive))',
-  				foreground: 'hsl(var(--destructive-foreground))'
-  			},
-  			success: {
-  				DEFAULT: 'hsl(var(--success))',
-  				foreground: 'hsl(var(--success-foreground))'
-  			},
-  			warning: {
-  				DEFAULT: 'hsl(var(--warning))',
-  				foreground: 'hsl(var(--warning-foreground))'
-  			},
-  			error: {
-  				DEFAULT: 'hsl(var(--error))',
-  				foreground: 'hsl(var(--error-foreground))'
-  			},
-  			'accent-strong': 'hsl(var(--accent-strong))',
-  			border: 'hsl(var(--border))',
-  			input: 'hsl(var(--input))',
-  			ring: 'hsl(var(--ring))',
-  			chart: {
-  				'1': 'hsl(var(--chart-1))',
-  				'2': 'hsl(var(--chart-2))',
-  				'3': 'hsl(var(--chart-3))',
-  				'4': 'hsl(var(--chart-4))',
-  				'5': 'hsl(var(--chart-5))'
-  			},
-  			sidebar: {
-  				DEFAULT: 'hsl(var(--sidebar-background))',
-  				foreground: 'hsl(var(--sidebar-foreground))',
-  				primary: 'hsl(var(--sidebar-primary))',
-  				'primary-foreground': 'hsl(var(--sidebar-primary-foreground))',
-  				accent: 'hsl(var(--sidebar-accent))',
-  				'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
-  				border: 'hsl(var(--sidebar-border))',
-  				ring: 'hsl(var(--sidebar-ring))'
-  			}
-  		}
-  	}
+    extend: {
+      fontFamily: {
+        display: ["Space Grotesk", "sans-serif"],
+        ui: ["Inter", "sans-serif"],
+        myanmar: ["Noto Sans Myanmar", "sans-serif"],
+      },
+      borderRadius: {
+        xs: "var(--radius-xs)",
+        sm: "var(--radius-sm)",
+        md: "var(--radius-md)",
+        lg: "var(--radius-lg)",
+        xl: "var(--radius-xl)",
+        "2xl": "var(--radius-2xl)",
+        full: "var(--radius-full)",
+      },
+      colors: {
+        background: "hsl(var(--bg-primary))",
+        foreground: "hsl(var(--fg-primary))",
+        card: {
+          DEFAULT: "hsl(var(--glass-bg))",
+          foreground: "hsl(var(--fg-primary))",
+        },
+        popover: {
+          DEFAULT: "hsl(var(--glass-bg-strong))",
+          foreground: "hsl(var(--fg-primary))",
+        },
+        primary: {
+          DEFAULT: "hsl(var(--accent-primary))",
+          foreground: "hsl(var(--fg-inverse))",
+          glow: "hsl(var(--accent-primary-glow))",
+        },
+        secondary: {
+          DEFAULT: "hsl(var(--accent-secondary))",
+          foreground: "hsl(var(--fg-inverse))",
+        },
+        tertiary: {
+          DEFAULT: "hsl(var(--accent-tertiary))",
+          foreground: "hsl(var(--fg-inverse))",
+        },
+        muted: {
+          DEFAULT: "hsl(var(--bg-tertiary))",
+          foreground: "hsl(var(--fg-tertiary))",
+        },
+        accent: {
+          DEFAULT: "hsl(var(--accent-primary))",
+          foreground: "hsl(var(--fg-inverse))",
+        },
+        destructive: {
+          DEFAULT: "hsl(var(--accent-danger))",
+          foreground: "hsl(var(--fg-inverse))",
+        },
+        error: {
+          DEFAULT: "hsl(var(--accent-danger))",
+          foreground: "hsl(var(--fg-inverse))",
+        },
+        success: {
+          DEFAULT: "hsl(110 45% 43%)",
+          foreground: "hsl(var(--fg-inverse))",
+        },
+        warning: {
+          DEFAULT: "hsl(var(--accent-warning))",
+          foreground: "hsl(var(--fg-inverse))",
+        },
+        border: "hsl(var(--glass-border))",
+        input: "hsl(var(--glass-border))",
+        ring: "hsl(var(--accent-primary))",
+        glass: {
+          bg: "hsl(var(--glass-bg))",
+          "bg-strong": "hsl(var(--glass-bg-strong))",
+          "bg-subtle": "hsl(var(--glass-bg-subtle))",
+          border: "hsl(var(--glass-border))",
+          "border-strong": "hsl(var(--glass-border-strong))",
+        },
+        sidebar: {
+          DEFAULT: "hsl(var(--glass-bg))",
+          foreground: "hsl(var(--fg-primary))",
+          primary: "hsl(var(--accent-primary))",
+          "primary-foreground": "hsl(var(--fg-inverse))",
+          accent: "hsl(var(--glass-bg-strong))",
+          "accent-foreground": "hsl(var(--fg-primary))",
+          border: "hsl(var(--glass-border))",
+          ring: "hsl(var(--accent-primary))",
+        },
+      },
+      boxShadow: {
+        glass: "var(--glass-shadow)",
+        "glass-strong": "var(--glass-shadow-strong)",
+        "glass-intense": "var(--glass-shadow-intense)",
+        "glow-primary": "0 0 20px hsl(var(--accent-primary) / 0.3), 0 0 40px hsl(var(--accent-primary) / 0.15)",
+        "glow-secondary": "0 0 20px hsl(var(--accent-secondary) / 0.3), 0 0 40px hsl(var(--accent-secondary) / 0.15)",
+        "glow-tertiary": "0 0 20px hsl(var(--accent-tertiary) / 0.3), 0 0 40px hsl(var(--accent-tertiary) / 0.15)",
+      },
+      backdropBlur: {
+        glass: "20px",
+        "glass-strong": "32px",
+        "glass-subtle": "12px",
+        island: "40px",
+      },
+      animation: {
+        "fade-in": "fade-in var(--duration-normal) var(--ease-out) forwards",
+        "slide-up": "slide-up var(--duration-slow) var(--ease-out) forwards",
+        "slide-down": "slide-down var(--duration-slow) var(--ease-out) forwards",
+        "slide-left": "slide-left var(--duration-slow) var(--ease-out) forwards",
+        "slide-right": "slide-right var(--duration-slow) var(--ease-out) forwards",
+        "scale-in": "scale-in var(--duration-normal) var(--ease-out) forwards",
+        "scale-in-spring": "scale-in-spring var(--duration-slower) var(--ease-spring) forwards",
+        float: "float 6s var(--ease-in-out) infinite",
+        "float-slow": "float-slow 8s var(--ease-in-out) infinite",
+        "pulse-glow": "pulse-glow 3s var(--ease-in-out) infinite",
+        shimmer: "shimmer 2s infinite",
+        "rotate-slow": "rotate-slow 20s linear infinite",
+        "island-enter": "island-enter var(--duration-normal) var(--ease-spring) forwards",
+        "island-exit": "island-exit var(--duration-fast) var(--ease-in-out) forwards",
+        "island-expand": "island-expand var(--duration-normal) var(--ease-spring) forwards",
+        "island-collapse": "island-collapse var(--duration-normal) var(--ease-in-out) forwards",
+      },
+      transitionDuration: {
+        instant: "80ms",
+        fast: "150ms",
+        normal: "250ms",
+        slow: "350ms",
+        slower: "500ms",
+      },
+      transitionTimingFunction: {
+        out: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        spring: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "in-out": "cubic-bezier(0.4, 0, 0.2, 1)",
+      },
+      perspective: {
+        1000: "1000px",
+        2000: "2000px",
+      },
+      backgroundImage: {
+        "gradient-primary": "linear-gradient(135deg, hsl(var(--accent-primary)), hsl(var(--accent-tertiary)))",
+        "gradient-warm": "linear-gradient(135deg, hsl(var(--accent-warning)), hsl(var(--accent-primary)))",
+        "gradient-cool": "linear-gradient(135deg, hsl(var(--accent-secondary)), hsl(var(--accent-primary)))",
+        "gradient-glass": "linear-gradient(135deg, hsl(var(--accent-primary) / 0.08) 0%, transparent 50%, hsl(var(--accent-tertiary) / 0.08) 100%)",
+        "shimmer": "linear-gradient(90deg, transparent, hsl(var(--fg-primary) / 0.1), transparent)",
+      },
+      backgroundSize: {
+        "200%": "200% 100%",
+      },
+    },
   },
   plugins: [require("tailwindcss-animate")],
 }
-

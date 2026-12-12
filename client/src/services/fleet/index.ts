@@ -35,6 +35,7 @@ export interface SendLocationInput {
   speed?: number;
   heading?: number;
   accuracy?: number;
+  recordedAt?: string;
 }
 
 export const useFleetService = () => {

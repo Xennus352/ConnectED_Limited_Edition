@@ -1,20 +1,24 @@
 import React from "react";
-import { useTranslation } from "react-i18next";
 
-import { Section } from "@/components/layout";
-import { DataTable, useColumns } from "./customs";
-import { useSubjectService } from "@/services/subjects";
+import { AcademicOverview } from "@/components/views/academic";
+import { RowSubjectActions } from "@/components/ui/data-table";
+import { IAcademicSubjectCard } from "@/interfaces/academic";
+import AddBtn from "./customs/add-btn";
 
-const SubjectsPageView:React.FC = () => {
-    const { t } = useTranslation();
-     const { columns } = useColumns();
-      const { getAllSubjects } = useSubjectService();
-    
-      const { data, isLoading } = getAllSubjects;
-
-  return <Section id='subject-page-view' title={t('app_sidebar.subjects')}>
-    <DataTable columns={columns} data={data} loading={isLoading} />
-  </Section>;
-};
+/**
+ * Subjects are the one academic module with no class/subject context of their
+ * own, so the page is always the subject-card catalogue. Cards keep the same
+ * add/edit/delete affordances the table used to expose.
+ */
+const SubjectsPageView: React.FC = () => (
+  <AcademicOverview
+    module='subjects'
+    showClasses={false}
+    headerActions={<AddBtn />}
+    renderSubjectActions={(subject: IAcademicSubjectCard) => (
+      <RowSubjectActions row={{ original: subject }} />
+    )}
+  />
+);
 
 export default SubjectsPageView;

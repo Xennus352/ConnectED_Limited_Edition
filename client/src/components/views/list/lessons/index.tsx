@@ -2,10 +2,11 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 
 import { Section } from "@/components/layout";
+import { AcademicModuleFrame } from "@/components/views/academic";
 import { DataTable, useColumns } from "./customs";
 import { useLessonService } from "@/services/lessons";
 
-const LessonsPageView: React.FC = () => {
+const LessonsWorkspace: React.FC = () => {
   const { t } = useTranslation();
   const { columns } = useColumns();
   const { getAllLessons } = useLessonService();
@@ -18,5 +19,11 @@ const LessonsPageView: React.FC = () => {
     </Section>
   );
 };
+
+const LessonsPageView: React.FC = () => (
+  <AcademicModuleFrame module='lessons'>
+    <LessonsWorkspace />
+  </AcademicModuleFrame>
+);
 
 export default LessonsPageView;

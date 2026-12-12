@@ -41,7 +41,7 @@ const DeleteClass: React.FC = () => {
         </PhotoProvider>
 
         <div className='text-center'>
-          <h4 className='text-[16px] font-bold capitalize'>{data?.name}</h4>
+          <h4 className='text-[17px] font-bold capitalize'>{data?.name}</h4>
         </div>
       </div>
       <DialogDescription className={classNames("max-w-[400px] text-center")}>

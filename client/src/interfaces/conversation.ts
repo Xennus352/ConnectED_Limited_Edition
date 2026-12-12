@@ -36,6 +36,16 @@ export interface IConversation {
   requestedById: string;
   /** Set when one participant blocked the other — holds the blocker's id. */
   blockedById?: string | null;
+  /** Asymmetric block state: true if current user blocked the other participant. */
+  blockedByMe?: boolean;
+  /** Asymmetric block state: true if the other participant blocked the current user. */
+  blockedByOther?: boolean;
+  /** Admin chat restriction on the current user. */
+  myChatBlocked?: boolean;
+  myChatBlockReason?: string | null;
+  /** Admin chat restriction on the other participant. */
+  otherChatBlocked?: boolean;
+  otherChatBlockReason?: string | null;
   participants: IUserRef[];
   lastMessage: {
     text: string;
@@ -48,8 +58,10 @@ export interface IConversation {
   updatedAt: string;
 }
 
-/** User entry from `GET /api/users/directory` / banned list. */
+/** User entry from `GET /api/users/directory` / suspended list. */
 export interface IDirectoryUser extends IUserRef {
   username: string;
   model: string;
+  isBanned?: boolean;
+  chatBlocked?: boolean;
 }

@@ -87,7 +87,7 @@ const DriverRoutePage: React.FC = () => {
           <div className='mb-4 flex items-center justify-between'>
             <h2 className='text-lg font-semibold'>{t("driver_route.timeline")}</h2>
             {workspace.currentTrip ? (
-              <span className='rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400'>
+              <span className='rounded-full bg-emerald-500/10 px-2.5 py-1 text-[13px] font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400'>
                 {t("driver_statuses.in_progress")}
               </span>
             ) : null}

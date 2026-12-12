@@ -19,7 +19,7 @@ const CheckboxField: React.FC<PropsI> = ({ label, name }) => {
           checked={field.value} // Connect to Formik's value
           onCheckedChange={(value: boolean) => helpers.setValue(value)} // Update Formik state
         />
-        <Label htmlFor={name} className="text-[16px]">
+        <Label htmlFor={name} className="text-[17px]">
           {label}
         </Label>
       </div>

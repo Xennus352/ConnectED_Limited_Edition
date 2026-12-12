@@ -8,13 +8,13 @@ import { toast } from "@/hooks/use-toast";
 import { signInService } from "@/services/auth";
 
 interface IInitialValues {
-  username: string;
+  email: string;
   password: string;
   rememberMe: boolean;
 }
 
 const initialValues: IInitialValues = {
-  username: "",
+  email: "",
   password: "",
   rememberMe: false,
 };
@@ -75,7 +75,7 @@ const useAuthFeatures = () => {
 
     try {
       const body = {
-        username: values.username,
+        email: values.email,
         password: values.password,
         rememberMe: values.rememberMe,
       };

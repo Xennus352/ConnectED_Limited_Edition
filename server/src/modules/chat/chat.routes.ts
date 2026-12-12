@@ -101,8 +101,22 @@ const buildItems = async (
   viewerId: string
 ): Promise<Array<Record<string, any>>> => {
   const convIds = conversations.map((c) => c.id);
-  const users = await findUsersByIds(
-    conversations.flatMap((c) => c.participantIds ?? [])
+  const participantIds = conversations.flatMap((c) => c.participantIds ?? []);
+  const users = await findUsersByIds([...participantIds, viewerId]);
+
+  const blocks = participantIds.length
+    ? await prisma.userBlock.findMany({
+        where: {
+          OR: [{ blockerId: viewerId }, { blockedId: viewerId }],
+        },
+      })
+    : [];
+
+  const blockedByMeSet = new Set(
+    blocks.filter((b) => b.blockerId === viewerId).map((b) => b.blockedId)
+  );
+  const blockedByOtherSet = new Set(
+    blocks.filter((b) => b.blockedId === viewerId).map((b) => b.blockerId)
   );
 
   const messages = convIds.length
@@ -119,6 +133,10 @@ const buildItems = async (
     byConversation.set(message.conversationId, list);
   }
 
+  const viewerDoc = users.get(viewerId)?.doc;
+  const myChatBlocked = Boolean(viewerDoc?.chatBlocked);
+  const myChatBlockReason = String(viewerDoc?.chatBlockReason ?? "");
+
   return conversations.map((conversation) => {
     const list = byConversation.get(conversation.id) ?? [];
     const lastMessage = list[list.length - 1] ?? null;
@@ -126,10 +144,27 @@ const buildItems = async (
       (m) => m.senderId !== viewerId && m.readAt === null
     ).length;
 
+    const otherId = (conversation.participantIds ?? []).find(
+      (id: string) => id !== viewerId
+    );
+    const otherDoc = otherId ? users.get(otherId)?.doc : null;
+    const blockedByMe =
+      Boolean(otherId && blockedByMeSet.has(otherId)) ||
+      conversation.blockedById === viewerId;
+    const blockedByOther =
+      Boolean(otherId && blockedByOtherSet.has(otherId)) ||
+      (Boolean(conversation.blockedById) && conversation.blockedById !== viewerId);
+
     const participants = (conversation.participantIds ?? [])
       .map((id: string) => {
         const located = users.get(id);
-        return located ? userSummary(located) : null;
+        return located
+          ? {
+              ...userSummary(located),
+              chatBlocked: Boolean(located.doc?.chatBlocked),
+              chatBlockReason: String(located.doc?.chatBlockReason ?? ""),
+            }
+          : null;
       })
       .filter((p: ParticipantDoc | null): p is ParticipantDoc => Boolean(p));
 
@@ -137,7 +172,17 @@ const buildItems = async (
       _id: conversation.id,
       status: conversation.status,
       requestedById: conversation.requestedById,
-      blockedById: conversation.blockedById ?? null,
+      blockedById: blockedByMe
+        ? viewerId
+        : blockedByOther
+          ? otherId ?? conversation.blockedById ?? null
+          : null,
+      blockedByMe,
+      blockedByOther,
+      myChatBlocked,
+      myChatBlockReason,
+      otherChatBlocked: Boolean(otherDoc?.chatBlocked),
+      otherChatBlockReason: String(otherDoc?.chatBlockReason ?? ""),
       createdAt: conversation.createdAt,
       updatedAt: conversation.updatedAt,
       participants,
@@ -205,8 +250,32 @@ conversationsRouter.post(
       throw badRequest("You cannot start a conversation with yourself");
     }
 
+    const sender = await findUserById(me);
+    if (sender?.doc?.chatBlocked) {
+      throw forbidden(
+        sender.doc.chatBlockReason ||
+          "Your messaging privileges have been restricted by an administrator"
+      );
+    }
+
     const recipient = await findUserById(toUserId);
     if (!recipient) throw badRequest("Unknown recipient");
+
+    const blockCheck = await prisma.userBlock.findFirst({
+      where: {
+        OR: [
+          { blockerId: toUserId, blockedId: me },
+          { blockerId: me, blockedId: toUserId },
+        ],
+      },
+    });
+    if (blockCheck) {
+      throw forbidden(
+        blockCheck.blockerId === me
+          ? "You have blocked this user. Unblock them to start a conversation."
+          : "Messaging is unavailable with this user."
+      );
+    }
 
     const existing = await prisma.conversation.findFirst({
       where: { participantIds: { hasEvery: [me, toUserId] } },
@@ -310,19 +379,30 @@ conversationsRouter.put(
     if (!conversation.participantIds.includes(me)) {
       throw notFound("Conversation not found");
     }
-    if (conversation.blockedById === me) {
-      throw conflict("You have already blocked this user");
-    }
-    if (conversation.blockedById) {
-      throw forbidden("This user has blocked you");
-    }
+
+    const otherId = conversation.participantIds.find((id: string) => id !== me);
+    if (!otherId) throw badRequest("No other participant in this conversation");
+
+    const reason =
+      typeof req.body?.reason === "string" ? req.body.reason.trim().slice(0, 240) : "";
+
+    await prisma.userBlock.upsert({
+      where: { blockerId_blockedId: { blockerId: me, blockedId: otherId } },
+      update: { reason },
+      create: { blockerId: me, blockedId: otherId, reason },
+    });
 
     const updated = await prisma.conversation.update({
       where: { id: conversation.id },
-      data: { blockedById: me },
+      data: { blockedById: conversation.blockedById ?? me },
     });
 
     await emitConversation("conversation:updated", updated);
+    emitToUsers([me, otherId], "user:blocks-updated", {
+      blockerId: me,
+      blockedId: otherId,
+      blocked: true,
+    });
 
     const items = await buildItems([updated], me);
     res.json({ success: true, data: items[0] });
@@ -338,18 +418,30 @@ conversationsRouter.put(
     if (!conversation.participantIds.includes(me)) {
       throw notFound("Conversation not found");
     }
-    if (conversation.blockedById !== me) {
-      throw forbidden(
-        conversation.blockedById ? "Only the blocker can unblock this user" : "This user is not blocked"
-      );
-    }
+
+    const otherId = conversation.participantIds.find((id: string) => id !== me);
+    if (!otherId) throw badRequest("No other participant in this conversation");
+
+    await prisma.userBlock.deleteMany({
+      where: { blockerId: me, blockedId: otherId },
+    });
+
+    // If the other user still blocks me, preserve their block as blockedById; otherwise clear it.
+    const reverseBlock = await prisma.userBlock.findUnique({
+      where: { blockerId_blockedId: { blockerId: otherId, blockedId: me } },
+    });
 
     const updated = await prisma.conversation.update({
       where: { id: conversation.id },
-      data: { blockedById: null },
+      data: { blockedById: reverseBlock ? otherId : null },
     });
 
     await emitConversation("conversation:updated", updated);
+    emitToUsers([me, otherId], "user:blocks-updated", {
+      blockerId: me,
+      blockedId: otherId,
+      blocked: false,
+    });
 
     const items = await buildItems([updated], me);
     res.json({ success: true, data: items[0] });
@@ -432,12 +524,32 @@ conversationsRouter.post(
     if (conversation.status !== "accepted") {
       throw forbidden("Accept the message request before chatting");
     }
-    if (conversation.blockedById) {
+
+    const sender = await findUserById(me);
+    if (sender?.doc?.chatBlocked) {
       throw forbidden(
-        conversation.blockedById === me
-          ? "You blocked this user — unblock them to send messages"
-          : "You can't send messages to this user"
+        sender.doc.chatBlockReason ||
+          "Your messaging privileges have been restricted by an administrator"
       );
+    }
+
+    const otherId = conversation.participantIds.find((id: string) => id !== me);
+    if (otherId) {
+      const [blockedByOther, blockedByMe] = await Promise.all([
+        prisma.userBlock.findUnique({
+          where: { blockerId_blockedId: { blockerId: otherId, blockedId: me } },
+        }),
+        prisma.userBlock.findUnique({
+          where: { blockerId_blockedId: { blockerId: me, blockedId: otherId } },
+        }),
+      ]);
+
+      if (blockedByOther || (conversation.blockedById && conversation.blockedById !== me)) {
+        throw forbidden("Messaging is unavailable with this user");
+      }
+      if (blockedByMe || conversation.blockedById === me) {
+        throw forbidden("You blocked this user — unblock them to send messages");
+      }
     }
 
     const text = readText(req.body?.text);

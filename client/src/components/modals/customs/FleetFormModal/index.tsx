@@ -13,10 +13,8 @@ import useFleetFormModalFeatures from "./features";
 import FleetDeleteConfirm from "./delete-confirm";
 import { BusForm } from "@/components/views/list/buses/customs";
 import { RouteForm } from "@/components/views/list/routes/customs";
-import { TripForm } from "@/components/views/list/trips/customs";
 import { MaintenanceForm } from "@/components/views/list/maintenance/customs";
 import { FuelForm } from "@/components/views/list/fuel/customs";
-import { IncidentForm } from "@/components/views/list/incidents/customs";
 
 /**
  * Shared modal for the transport-management modules. `modalType` chooses the
@@ -59,14 +57,10 @@ const FleetFormModal: React.FC = () => {
                 return <BusForm />;
               case "route":
                 return <RouteForm />;
-              case "trip":
-                return <TripForm />;
               case "maintenance":
                 return <MaintenanceForm />;
               case "fuel":
                 return <FuelForm />;
-              case "incident":
-                return <IncidentForm />;
               default:
                 return null;
             }

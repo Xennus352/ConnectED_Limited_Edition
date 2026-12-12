@@ -84,6 +84,7 @@ const useTransportValidation = () => {
     busId: required("bus"),
     driverId: required("driver"),
     date: z.string(),
+    fuelGrade: z.string(),
     liters: requiredNumber,
     pricePerLiter: optionalNumber,
     totalCost: optionalNumber,

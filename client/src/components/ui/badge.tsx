@@ -9,18 +9,18 @@ import { cn } from "@/lib/utils";
  * both light and dark themes without fully saturated fills.
  */
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium transition-colors",
+  "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-[0.01em] transition-colors",
   {
     variants: {
       variant: {
-        default: "border-transparent bg-primary/10 text-primary",
-        secondary: "border-transparent bg-secondary text-secondary-foreground",
-        success: "border-transparent bg-success/10 text-success",
-        warning: "border-transparent bg-warning/15 text-warning",
-        error: "border-transparent bg-error/10 text-error",
+        default: "border-[hsl(var(--accent-primary)/0.28)] bg-[hsl(var(--accent-primary)/0.12)] text-[hsl(var(--accent-primary))]",
+        secondary: "border-[hsl(var(--accent-secondary)/0.28)] bg-[hsl(var(--accent-secondary)/0.12)] text-[hsl(var(--accent-secondary))]",
+        success: "border-[hsl(152_60%_40%/0.3)] bg-[hsl(152_60%_40%/0.12)] text-[hsl(152_65%_34%)] dark:text-[hsl(152_70%_62%)]",
+        warning: "border-[hsl(var(--accent-warning)/0.35)] bg-[hsl(var(--accent-warning)/0.14)] text-foreground",
+        error: "border-[hsl(var(--accent-danger)/0.3)] bg-[hsl(var(--accent-danger)/0.12)] text-[hsl(var(--accent-danger))]",
         neutral:
-          "border-transparent bg-muted text-muted-foreground",
-        outline: "border-border text-foreground",
+          "border-[hsl(var(--glass-border))] bg-[hsl(var(--glass-bg-subtle))] text-muted-foreground backdrop-blur-xl",
+        outline: "border-[hsl(var(--glass-border-strong))] bg-transparent text-foreground",
       },
     },
     defaultVariants: {

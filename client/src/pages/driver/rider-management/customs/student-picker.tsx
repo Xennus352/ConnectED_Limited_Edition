@@ -171,7 +171,7 @@ const StudentPicker: React.FC<StudentPickerProps> = ({
                       className='h-6 w-6 rounded-full object-cover'
                     />
                   ) : (
-                    <span className='flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/20 text-[10px] font-bold text-primary'>
+                    <span className='flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/20 text-[12px] font-bold text-primary'>
                       {initials(student.fullName)}
                     </span>
                   )}

@@ -5,6 +5,7 @@ import { format } from "date-fns";
 import { CalendarIcon, Download, FileText } from "lucide-react";
 
 import { useReportsService } from "@/services/transport";
+import { CURRENCY_PREFIX } from "@/constants/transport";
 import {
   Card,
   CardContent,
@@ -201,10 +202,10 @@ const ReportsPageView: React.FC = () => {
               label={t("report_form.expenses")}
               value={
                 summary
-                  ? `$${((summary.expenses?.maintenance ?? 0) + (summary.expenses?.fuel ?? 0)).toLocaleString()}`
+                  ? `${CURRENCY_PREFIX}${((summary.expenses?.maintenance ?? 0) + (summary.expenses?.fuel ?? 0)).toLocaleString()}`
                   : "—"
               }
-              hint={`${t("report_form.maint")} $${(summary?.expenses?.maintenance ?? 0).toLocaleString()} · ${t("report_form.fuel")} $${(summary?.expenses?.fuel ?? 0).toLocaleString()}`}
+              hint={`${t("report_form.maint")} ${CURRENCY_PREFIX}${(summary?.expenses?.maintenance ?? 0).toLocaleString()} · ${t("report_form.fuel")} ${CURRENCY_PREFIX}${(summary?.expenses?.fuel ?? 0).toLocaleString()}`}
             />
           </>
         )}

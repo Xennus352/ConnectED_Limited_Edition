@@ -32,7 +32,7 @@ export const getSocket = (token: string | null | undefined): Socket | null => {
       /\/api$/,
       ""
     ) ||
-    "http://localhost:8000";
+    window.location.origin;
 
   socket = io(origin, {
     transports: ["websocket", "polling"],

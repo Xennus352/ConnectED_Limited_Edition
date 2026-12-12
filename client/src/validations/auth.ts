@@ -5,7 +5,7 @@ export const useAuthValidation = () => {
   const { t } = useTranslation();
 
   const validateAuth = z.object({
-    username: z.string({ required_error: t("auth.username_required") }),
+    email: z.string({ required_error: "Email is required" }).email(),
     password: z.string({ required_error: t("auth.password_required") }),
     rememberMe: z.boolean().optional(),
   });

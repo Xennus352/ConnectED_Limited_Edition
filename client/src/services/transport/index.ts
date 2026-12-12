@@ -177,6 +177,7 @@ export const useRoutesService = () => {
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["routes"] });
     queryClient.invalidateQueries({ queryKey: ["buses"] });
+    queryClient.invalidateQueries({ queryKey: ["fleet"] });
   };
 
   const createRoute = useMutation({
@@ -453,7 +454,11 @@ export const useFuelService = () => {
     },
   });
 
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["fuel"] });
+  const invalidate = () => {
+    queryClient.invalidateQueries({ queryKey: ["fuel"] });
+    queryClient.invalidateQueries({ queryKey: ["buses"] });
+    queryClient.invalidateQueries({ queryKey: ["fleet"] });
+  };
 
   const createFuel = useMutation({
     mutationFn: async (body: object) => {

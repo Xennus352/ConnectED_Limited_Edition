@@ -154,7 +154,7 @@ const BusMarkerComponent: React.FC<BusMarkerProps> = ({
       eventHandlers={{ click: () => onSelect(bus.id) }}
     >
       <Tooltip direction='top' offset={[0, -8]} opacity={1} className='fleet-bus-tooltip'>
-        <p className='text-[11px] font-semibold leading-none text-foreground'>
+        <p className='text-[13px] font-semibold leading-none text-foreground'>
           {bus.busNumber}
           {bus.name ? <span className='ml-1 font-normal text-muted-foreground'>{bus.name}</span> : null}
         </p>
@@ -168,18 +168,18 @@ const BusMarkerComponent: React.FC<BusMarkerProps> = ({
                 {bus.busNumber}
               </p>
               {bus.name ? (
-                <p className='truncate text-[11px] text-muted-foreground'>{bus.name}</p>
+                <p className='truncate text-[13px] text-muted-foreground'>{bus.name}</p>
               ) : null}
             </div>
             <div className='flex shrink-0 flex-col items-end gap-1'>
               <span
-                className='rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white'
+                className='rounded-full px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wide text-white'
                 style={{ backgroundColor: FRESHNESS_COLORS[freshness] ?? "#64748b" }}
               >
                 {freshnessLabel}
               </span>
               <span
-                className='rounded-full px-2 py-0.5 text-[10px] font-semibold'
+                className='rounded-full px-2 py-0.5 text-[12px] font-semibold'
                 style={{
                   backgroundColor: withAlpha(STATUS_COLORS[bus.status] ?? "#64748b", 0.16),
                   color: STATUS_COLORS[bus.status] ?? "#64748b",
@@ -190,7 +190,7 @@ const BusMarkerComponent: React.FC<BusMarkerProps> = ({
             </div>
           </div>
 
-          <dl className='grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-t pt-2 text-[11px]'>
+          <dl className='grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-t pt-2 text-[13px]'>
             <dt className='text-muted-foreground'>{t("fleet.speed")}</dt>
             <dd className='text-right font-medium text-foreground'>{speedLabel}</dd>
             <dt className='text-muted-foreground'>{t("fleet.heading")}</dt>
@@ -200,7 +200,7 @@ const BusMarkerComponent: React.FC<BusMarkerProps> = ({
           </dl>
 
           {bus.route?.name || bus.driver?.fullName ? (
-            <div className='space-y-1 border-t pt-2 text-[11px]'>
+            <div className='space-y-1 border-t pt-2 text-[13px]'>
               {bus.route?.name ? (
                 <p className='flex items-baseline justify-between gap-3'>
                   <span className='text-muted-foreground'>{t("fleet.route")}</span>

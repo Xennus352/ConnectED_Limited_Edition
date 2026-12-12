@@ -91,6 +91,18 @@ busAdminRouter.post(
 // Fuel records
 // ---------------------------------------------------------------------------
 
+/**
+ * Fuel grades and their pump price per litre in Myanmar Kyat. This is the
+ * fallback the server uses when a record arrives without a price; keep it in
+ * sync with `FUEL_GRADE_OPTIONS` in the client's constants/transport.ts.
+ */
+const FUEL_GRADES: Record<string, number> = {
+  RON_92: 4750,
+  RON_95: 4925,
+  DIESEL: 5155,
+  PREMIUM: 5730,
+};
+
 export const fuelRouter = crudRouter({
   delegate: "fuelRecord",
   include: {
@@ -103,8 +115,17 @@ export const fuelRouter = crudRouter({
   dates: ["date"],
   relationInputs: { bus: "busId", driver: "driverId" },
   beforeWrite: async (data) => {
+    if (typeof data.fuelGrade === "string" && data.fuelGrade && !(data.fuelGrade in FUEL_GRADES)) {
+      throw badRequest(`Unknown fuel grade "${data.fuelGrade}"`);
+    }
+
     if (typeof data.liters === "number") {
-      const price = Number(data.pricePerLiter);
+      let price = Number(data.pricePerLiter);
+      // A grade with no price falls back to its standard pump price (MMK).
+      if (!Number.isFinite(price) && typeof data.fuelGrade === "string" && data.fuelGrade in FUEL_GRADES) {
+        price = FUEL_GRADES[data.fuelGrade];
+        data.pricePerLiter = price;
+      }
       data.totalCost = Math.round(data.liters * (Number.isFinite(price) ? price : 0) * 100) / 100;
     }
     return data;

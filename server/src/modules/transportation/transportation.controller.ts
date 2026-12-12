@@ -3,26 +3,7 @@ import { prisma } from "../../config/prisma";
 import { badRequest, forbidden, notFound } from "../../lib/errors";
 import { emitBusLocation, emitBusStatus } from "../../sockets";
 import { resolveDriverBusId } from "./fleet";
-
-const isValidLat = (v: number) => Number.isFinite(v) && v >= -90 && v <= 90;
-const isValidLng = (v: number) => Number.isFinite(v) && v >= -180 && v <= 180;
-
-const num = (value: unknown, fallback = 0): number => {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : fallback;
-};
-
-/** Clamps a heading into [0, 360) — GPS devices report 0..359.9. */
-const normalizeHeading = (value: unknown): number => {
-  const heading = num(value, 0) % 360;
-  return heading < 0 ? heading + 360 : heading;
-};
-
-/** Speed is stored in km/h; reject nonsense rather than persisting it. */
-const normalizeSpeed = (value: unknown): number => {
-  const speed = num(value, 0);
-  return speed < 0 ? 0 : Math.min(speed, 400);
-};
+import { parseGpsFix } from "./gps";
 
 /**
  * POST /api/buses/:id/location
@@ -46,10 +27,7 @@ export const updateDriverLocation = async (
     const busId = String(req.params.id || "");
     if (!busId) throw badRequest("Missing bus id");
 
-    const { latitude, longitude } = req.body || {};
-    if (!isValidLat(Number(latitude)) || !isValidLng(Number(longitude))) {
-      throw badRequest("Invalid coordinates");
-    }
+    const { latitude, longitude, speed, heading, accuracy, recordedAt } = parseGpsFix(req.body || {});
 
     const driver = await prisma.driver.findUnique({
       where: { id: user.id },
@@ -66,10 +44,9 @@ export const updateDriverLocation = async (
       throw forbidden("You are not assigned to this bus");
     }
 
-    const now = new Date();
-    const speed = normalizeSpeed(req.body?.speed);
-    const heading = normalizeHeading(req.body?.heading);
-    const accuracy = Math.max(0, num(req.body?.accuracy, 0));
+    if (bus.lastLocationAt && recordedAt <= bus.lastLocationAt) {
+      throw badRequest("GPS fix must be newer than the last location");
+    }
 
     // A live GPS fix from the assigned driver means the vehicle is being
     // tracked, so any non-RUNNING state flips to RUNNING — the map never
@@ -83,7 +60,7 @@ export const updateDriverLocation = async (
         currentLongitude: Number(longitude),
         currentSpeed: speed,
         heading,
-        lastLocationAt: now,
+        lastLocationAt: recordedAt,
         status,
       },
     });
@@ -98,11 +75,11 @@ export const updateDriverLocation = async (
         speed,
         heading,
         accuracy,
-        recordedAt: now,
+        recordedAt,
       },
     });
 
-    const timestamp = now.toISOString();
+    const timestamp = recordedAt.toISOString();
 
     emitBusLocation({
       busId,
@@ -145,11 +122,11 @@ export const startTrip = async (req: Request, res: Response, next: NextFunction)
     const now = new Date();
     const bus = await prisma.bus.update({
       where: { id: busId },
-      data: { status: "RUNNING", lastLocationAt: now },
+      data: { status: "RUNNING" },
     });
 
     const timestamp = now.toISOString();
-    emitBusStatus({ busId, status: bus.status, lastLocationAt: timestamp, timestamp });
+    emitBusStatus({ busId, status: bus.status, lastLocationAt: bus.lastLocationAt?.toISOString() ?? null, timestamp });
 
     res.json({ success: true, data: bus });
   } catch (e) {
@@ -177,11 +154,11 @@ export const stopTrip = async (req: Request, res: Response, next: NextFunction) 
     const now = new Date();
     const bus = await prisma.bus.update({
       where: { id: busId },
-      data: { status: "STOPPED", currentSpeed: 0, lastLocationAt: now },
+      data: { status: "STOPPED", currentSpeed: 0 },
     });
 
     const timestamp = now.toISOString();
-    emitBusStatus({ busId, status: bus.status, lastLocationAt: timestamp, timestamp });
+    emitBusStatus({ busId, status: bus.status, lastLocationAt: bus.lastLocationAt?.toISOString() ?? null, timestamp });
 
     res.json({ success: true, data: bus });
   } catch (e) {

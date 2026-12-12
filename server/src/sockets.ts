@@ -274,6 +274,15 @@ export const joinBroadcast = (socket: Socket): void => {
 export const setupSockets = (ioServer: Server): void => {
   setIo(ioServer);
 
+  ioServer.use(async (socket, next) => {
+    try {
+      const payload = verifyToken(socket.handshake.auth?.token);
+      const delegates: Record<string, any> = { Admin: prisma.admin, Teacher: prisma.teacher, Student: prisma.student, Parent: prisma.parent, Driver: prisma.driver };
+      const user = await delegates[payload.model]?.findUnique({ where: { id: payload.sub }, select: { id: true, role: true, isActive: true, isBanned: true } });
+      if (!user || user.isBanned || !user.isActive || user.role !== payload.role) throw new Error("Invalid session");
+      next();
+    } catch { next(new Error("Unauthorized")); }
+  });
   ioServer.on("connection", (socket: Socket) => {
     const token = socket.handshake.auth?.token;
     let userId: string;

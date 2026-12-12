@@ -121,13 +121,13 @@ const BusList: React.FC<BusListProps> = ({
 
                   <div className='mt-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1'>
                     <FreshnessBadge bus={bus} clockOffset={clockOffset} />
-                    <span className='text-[11px] text-muted-foreground'>
+                    <span className='text-[13px] text-muted-foreground'>
                       {bus.latitude !== null ? formatSpeed(bus.speed) : age}
                     </span>
                   </div>
 
                   <div className='mt-1.5 flex items-center justify-between gap-2'>
-                    <span className='truncate text-[11px] text-muted-foreground'>
+                    <span className='truncate text-[13px] text-muted-foreground'>
                       {t("fleet.panel.riders", { count: bus.studentCount })}
                     </span>
                     <button
@@ -136,7 +136,7 @@ const BusList: React.FC<BusListProps> = ({
                         event.stopPropagation();
                         onFollow(bus.id);
                       }}
-                      className={`rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                      className={`rounded-md border px-2 py-0.5 text-[13px] font-medium transition-colors ${
                         following
                           ? "border-primary/60 bg-primary/10 text-primary"
                           : "hover:bg-muted"

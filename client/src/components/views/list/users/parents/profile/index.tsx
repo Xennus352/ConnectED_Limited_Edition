@@ -1,8 +1,6 @@
 import {
-  Edit,
   User,
   Phone,
-  Trash2,
   RollerCoaster,
   MessageCircle,
 } from "lucide-react";
@@ -13,10 +11,9 @@ import useAuthUser from "react-auth-kit/hooks/useAuthUser";
 
 import Loading from "./loading";
 import { TUser } from "@/interfaces/user";
-import { Announcements } from "./customs";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import noUser from "@/assets/icons/no-user.svg";
-import useParentProfileFeatures from "./features";
 import Section from "@/components/layout/section";
 import { useParentsService } from "@/services/users/parents";
 
@@ -25,9 +22,19 @@ const ParentProfileView: React.FC = () => {
   const user = useAuthUser() as TUser;
   const { getParentById } = useParentsService();
 
-  const { handleEditUser, handleDeleteUser } = useParentProfileFeatures();
+  const { data: parentData, isLoading, isError } = getParentById;
 
-  const { data: parentData, isLoading } = getParentById;
+  if (isError || (!parentData && !isLoading)) {
+    return (
+      <Section id='parent-profile-page'>
+        <div className='grid grid-cols-1 gap-6 w-full min-h-[400px] place-items-center'>
+          <Card className='text-center p-8'>
+            <p className='text-muted-foreground'>Parent not found.</p>
+          </Card>
+        </div>
+      </Section>
+    );
+  }
 
   return (
     <Section id='parent-profile-page'>
@@ -49,14 +56,9 @@ const ParentProfileView: React.FC = () => {
 
             {(user?.role === "admin" || user?.role === "super-admin") && (
               <div className='absolute right-5 top-5 active:scale-[0.97] flex items-center gap-3'>
-                <Edit
-                  onClick={handleEditUser}
-                  className='w-6 hover:text-primary'
-                />
-                <Trash2
-                  onClick={handleDeleteUser}
-                  className='w-6 hover:text-error'
-                />
+                <span className='rounded-full bg-muted/50 px-2 py-1 text-xs text-muted-foreground'>
+                  Maintained by admin
+                </span>
               </div>
             )}
 
@@ -114,8 +116,43 @@ const ParentProfileView: React.FC = () => {
             </div>
           </Card>
 
-          {/* Announcements Section */}
-          <Announcements />
+          {/* Linked Children & Account Summary */}
+          <Card className='p-6'>
+            <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
+              <div>
+                <h3 className='font-display text-base font-bold tracking-tight text-foreground'>
+                  Family & Account Summary
+                </h3>
+                <p className='text-xs text-muted-foreground'>
+                  Connected students and direct communication
+                </p>
+              </div>
+              <Button variant='outline' size='sm' asChild>
+                <Link to='/list/messages'>Message Parent</Link>
+              </Button>
+            </div>
+            {parentData?.children?.length ? (
+              <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3'>
+                {parentData.children.map((child: { _id: string; fullName: string }) => (
+                  <Link
+                    key={child._id}
+                    to={`/list/students/${child._id}`}
+                    className='glass-subtle flex items-center gap-3 rounded-2xl p-3.5 transition-colors hover:border-[hsl(var(--accent-primary)/0.4)]'
+                  >
+                    <span className='grid size-9 shrink-0 place-items-center rounded-full bg-primary/15 text-xs font-bold text-primary'>
+                      {child.fullName?.charAt(0) || "S"}
+                    </span>
+                    <div className='min-w-0'>
+                      <p className='truncate text-sm font-semibold text-foreground'>{child.fullName}</p>
+                      <p className='text-xs text-muted-foreground'>View student profile</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <p className='text-sm text-muted-foreground'>No students linked to this parent account.</p>
+            )}
+          </Card>
         </div>
       )}
     </Section>

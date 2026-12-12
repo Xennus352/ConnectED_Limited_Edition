@@ -119,7 +119,10 @@ export const useConversationService = () => {
       const response = await $axios.put(`/conversations/${id}/block`);
       return response?.data?.data as IConversation;
     },
-    onSuccess: () => invalidate(),
+    onSuccess: () => {
+      invalidate();
+      queryClient.invalidateQueries({ queryKey: ["users", "blocks"] });
+    },
     onError: (error: any) => {
       toast({
         variant: "destructive",
@@ -133,7 +136,10 @@ export const useConversationService = () => {
       const response = await $axios.put(`/conversations/${id}/unblock`);
       return response?.data?.data as IConversation;
     },
-    onSuccess: () => invalidate(),
+    onSuccess: () => {
+      invalidate();
+      queryClient.invalidateQueries({ queryKey: ["users", "blocks"] });
+    },
     onError: (error: any) => {
       toast({
         variant: "destructive",

@@ -2,16 +2,23 @@ import { Request, Router } from "express";
 
 import { prisma } from "../../config/prisma";
 import { badRequest, forbidden } from "../../lib/errors";
-import { isObjectId, toDate } from "../../lib/query";
+import { isObjectId, readFilter, toDate } from "../../lib/query";
 import { mapDoc } from "../../lib/serialize";
 import { asyncHandler } from "../../lib/async-handler";
 import {
   ADMIN_ROLES,
   STAFF_ROLES,
-  assertTeacherClass,
   pushScope,
   teacherClassIds,
 } from "../../lib/authz";
+import {
+  assertTeacherLesson,
+  assertTeacherPair,
+  teacherLessonIds,
+  teacherLessonWhere,
+  teacherScope,
+} from "../../lib/teaching";
+import { isWithinWindow } from "../../lib/teaching-scope";
 import { crudRouter } from "../shared/crud";
 
 const yangonDayStart = (now = new Date()): Date => {
@@ -28,6 +35,36 @@ const applyAfterDateFilter = (where: Record<string, any>, query: Record<string, 
   where[field] = { ...(where[field] ?? {}), gte: yangonDayStart(parsed) };
 };
 
+/**
+ * `?class=` and/or `?subject=` on a lesson-backed resource (exam, assignment).
+ * Exams and assignments hang off a lesson, so a class/subject selection is
+ * resolved into the set of lesson ids it matches and ANDed onto the query.
+ * An unknown id short-circuits to "nothing matches" instead of leaking.
+ */
+const scopeByRequestedClassAndSubject = async (
+  where: Record<string, any>,
+  query: Record<string, any>
+): Promise<void> => {
+  const classId = readFilter(query, "class");
+  const subjectId = readFilter(query, "subject");
+  if (!classId && !subjectId) return;
+
+  if ((classId && !isObjectId(classId)) || (subjectId && !isObjectId(subjectId))) {
+    pushScope(where, { lessonId: { in: [] } });
+    return;
+  }
+
+  const lessonWhere: Record<string, any> = {};
+  if (classId) lessonWhere.classId = classId;
+  if (subjectId) lessonWhere.subjectId = subjectId;
+
+  const lessons = await prisma.lesson.findMany({
+    where: lessonWhere,
+    select: { id: true },
+  });
+  pushScope(where, { lessonId: { in: lessons.map((lesson) => lesson.id) } });
+};
+
 export const studentDashboardRouter = Router();
 studentDashboardRouter.get("/dashboard-summary", asyncHandler(async (req, res) => {
   if (req.user?.role?.toLowerCase?.() !== "student") throw forbidden("Student access required");
@@ -37,12 +74,16 @@ studentDashboardRouter.get("/dashboard-summary", asyncHandler(async (req, res) =
   const now = new Date();
   const weekday = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "Asia/Yangon" }).format(now).toUpperCase();
   const dayStart = yangonDayStart(now);
-  const [todayLessons, attendanceTotal, presentTotal, lessonRows] = await Promise.all([
-    student.classId ? prisma.lesson.count({ where: { classId: student.classId, day: weekday, status: { notIn: ["cancelled", "CANCELLED"] } } }) : Promise.resolve(0),
+  const [attendanceTotal, presentTotal, versionRows] = await Promise.all([
     prisma.attendance.count({ where: { studentId: req.user.id } }),
     prisma.attendance.count({ where: { studentId: req.user.id, present: true } }),
-    student.classId ? prisma.lesson.findMany({ where: { classId: student.classId }, select: { id: true } }) : Promise.resolve([]),
+    student.classId ? prisma.timetableVersion.findMany({ where: { classId: student.classId, status: "published" }, orderBy: { publishedAt: "desc" }, select: { id: true, effectiveFrom: true, effectiveTo: true } }) : Promise.resolve([] as any[]),
   ]);
+  // The effective window is checked in JS: Prisma's MongoDB `$expr` filters
+  // cannot match published versions that omit their optional dates.
+  const activeVersion = (versionRows as any[]).find((version) => isWithinWindow(version.effectiveFrom, version.effectiveTo, now)) ?? null;
+  const lessonRows = student.classId ? await prisma.lesson.findMany({ where: activeVersion ? { timetableVersionId: activeVersion.id, status: { notIn: ["cancelled", "CANCELLED", "canceled", "CANCELED"] } } : { classId: student.classId, timetableVersionId: null, status: { notIn: ["superseded", "draft", "needs_review", "cancelled", "CANCELLED", "canceled", "CANCELED"] } }, select: { id: true, day: true }, orderBy: { startTime: "asc" } }) : [];
+  const todayLessons = lessonRows.filter(lesson => lesson.day.toUpperCase() === weekday).length;
   const lessonIds = lessonRows.map((lesson) => lesson.id);
   const [upcomingExams, upcomingAssignments] = lessonIds.length ? await Promise.all([
     prisma.exam.count({ where: { lessonId: { in: lessonIds }, startTime: { gte: dayStart } } }),
@@ -92,6 +133,13 @@ const assertLessonSchedule = async (
   mode: "create" | "update",
   req: Request
 ) => {
+  // Un-versioned (legacy) lessons are read back with `timetableVersionId: null`.
+  // Persist that null explicitly: a *missing* field never matches through
+  // Prisma's MongoDB `$expr` filters, which would make the lesson invisible.
+  if (mode === "create" && data.timetableVersionId === undefined) {
+    data.timetableVersionId = null;
+  }
+
   const existing =
     mode === "update" && req.params.id
       ? await prisma.lesson.findUnique({ where: { id: req.params.id } })
@@ -161,22 +209,37 @@ const assertLessonSchedule = async (
   return data;
 };
 
-/** Scope a teacher's list reads to lessons of their classes or their own. */
+/** Scope a teacher's list reads to lessons within their assigned class-subject
+ * pairs (or lessons they personally teach). */
 const scopeLessonsForTeacher = async (
   req: any,
   where: Record<string, any>
 ): Promise<void> => {
   if (req.user?.role !== "teacher") return;
-  const scope = await teacherClassIds(req.user.id);
-  const guard: Record<string, any>[] = [{ teacherId: req.user.id }];
-  if (scope.size) guard.push({ classId: { in: [...scope] } });
-  where.AND = [...(where.AND ?? []), { OR: guard }];
+  const scope = await teacherScope(req.user.id);
+  pushScope(where, await teacherLessonWhere(scope));
 };
 
 const scopeLessonsForParent = async (req: any, where: Record<string, any>) => {
   if (req.user?.role !== "parent") return;
-  const classIds = await parentClassIds(req.user.id);
+  const classIds = await parentClassIds(req.user.id, String(req.query?.childId ?? "") || undefined);
   pushScope(where, { classId: { in: classIds } });
+};
+
+const scopePublishedTimetable = async (req: any, where: Record<string, any>) => {
+  const publishedOnly = String(req.query?.publishedOnly ?? "").toLowerCase() === "true";
+  if (ADMIN_ROLES.includes(req.user?.role) && !publishedOnly) return;
+  const now = new Date();
+  const versionRows = await prisma.timetableVersion.findMany({ where: { status: "published" }, select: { id: true, classId: true, effectiveFrom: true, effectiveTo: true } });
+  // Effective windows are checked in JS (Prisma's MongoDB `$expr` cannot match
+  // versions that omit their optional dates); see `isWithinWindow`.
+  const activeVersions = versionRows.filter((version) => isWithinWindow(version.effectiveFrom, version.effectiveTo, now));
+  const versionedClassIds = [...new Set(activeVersions.map(version => version.classId))];
+  const effectiveVersionIds = activeVersions.map((version) => version.id);
+  pushScope(where, { OR: [
+    { timetableVersionId: null, status: { notIn: ["superseded", "draft", "needs_review"] }, ...(versionedClassIds.length ? { classId: { notIn: versionedClassIds } } : {}) },
+    ...(effectiveVersionIds.length ? [{ timetableVersionId: { in: effectiveVersionIds } }] : []),
+  ] });
 };
 
 /** Student identity is the authenticated Student record id. Never accept a class id from the client. */
@@ -201,31 +264,17 @@ const assertLessonReadAccess = async (req: any, doc: Record<string, any>) => {
     if (!doc.classId || !classIds.includes(String(doc.classId))) throw forbidden("You do not have access to this lesson");
   } else if (role === "teacher") {
     if (doc.teacherId === req.user.id) return;
-    const classIds = await teacherClassIds(req.user.id);
-    if (!doc.classId || !classIds.has(String(doc.classId))) throw forbidden("You do not have access to this lesson");
+    await assertTeacherPair(
+      req,
+      doc.classId,
+      doc.subjectId,
+      "You do not have access to this lesson"
+    );
   }
-};
-
-/** A lesson id must belong to the teacher's authorized set. */
-const assertTeacherLesson = async (
-  req: any,
-  lessonId: string | null | undefined
-): Promise<void> => {
-  if (req.user?.role !== "teacher") return;
-  if (!isObjectId(lessonId)) {
-    throw badRequest("A valid lesson is required for this operation");
+  if (!ADMIN_ROLES.includes(role) && doc.timetableVersionId) {
+    const version = await prisma.timetableVersion.findUnique({ where: { id: String(doc.timetableVersionId) }, select: { status: true } });
+    if (version?.status !== "published") throw forbidden("This timetable has not been published");
   }
-  const lesson = await prisma.lesson.findUnique({
-    where: { id: lessonId },
-    select: { id: true, teacherId: true, classId: true },
-  });
-  if (!lesson) throw badRequest("The referenced lesson does not exist");
-
-  if (lesson.teacherId === req.user.id) return;
-  const scope = await teacherClassIds(req.user.id);
-  if (lesson.classId && scope.has(String(lesson.classId))) return;
-
-  throw forbidden("You do not have access to this lesson");
 };
 
 /** E.g. GET /exams?class=… leaks other classes; scope reads for teachers. */
@@ -234,15 +283,9 @@ const scopeByLessonForTeacher = async (
   where: Record<string, any>
 ): Promise<void> => {
   if (req.user?.role !== "teacher") return;
-  const scope = await teacherClassIds(req.user.id);
-  const guard: Record<string, any>[] = [{ teacherId: req.user.id }];
-  if (scope.size) guard.push({ classId: { in: [...scope] } });
-
-  const lessons = await prisma.lesson.findMany({
-    where: { OR: guard },
-    select: { id: true },
-  });
-  pushScope(where, { lessonId: { in: lessons.map((l) => l.id) } });
+  const scope = await teacherScope(req.user.id);
+  const lessonIds = await teacherLessonIds(scope);
+  pushScope(where, { lessonId: { in: lessonIds } });
 };
 
 const parentClassIds = async (parentId: string, childId?: string): Promise<string[]> => {
@@ -304,9 +347,49 @@ export const classesRouter = crudRouter({
     readRoles: STAFF_ROLES,
     writeRoles: ADMIN_ROLES,
     readScope: async (req, where) => {
-      if (req.user?.role !== "teacher") return;
-      const scope = await teacherClassIds(req.user.id);
-      pushScope(where, { id: { in: [...scope] } });
+      const user = req.user;
+      const role = user?.role;
+      // Admins see every class.
+      if (role === "admin" || role === "super-admin") return;
+      if (!user) {
+        pushScope(where, { id: { in: [] } });
+        return;
+      }
+      // Teachers see only their assigned classes.
+      if (role === "teacher") {
+        const scope = await teacherScope(user.id);
+        pushScope(where, { id: { in: scope.classIds } });
+        return;
+      }
+      // Students see only their own class.
+      if (role === "student") {
+        const student = await prisma.student.findUnique({
+          where: { id: user.id },
+          select: { classId: true },
+        });
+        pushScope(where, {
+          id: student?.classId ? { in: [student.classId] } : { in: [] },
+        });
+        return;
+      }
+      // Parents see only their children's classes.
+      if (role === "parent") {
+        const children = await prisma.student.findMany({
+          where: { parentId: user.id },
+          select: { classId: true },
+        });
+        const classIds = [
+          ...new Set(
+            children
+              .map((child) => child.classId)
+              .filter((id): id is string => Boolean(id))
+          ),
+        ];
+        pushScope(where, { id: classIds.length ? { in: classIds } : { in: [] } });
+        return;
+      }
+      // Drivers and any other role see nothing.
+      pushScope(where, { id: { in: [] } });
     },
   },
 });
@@ -327,16 +410,26 @@ export const roomsRouter = crudRouter({
 const expandSubjectTeachers = async (doc: any) => {
   if (!doc) return doc;
 
-  const teachers = await prisma.teacher.findMany({
-    where: { subjectIds: { has: doc._id } },
-    select: {
-      id: true,
-      fullName: true,
-      profilePhoto: true,
-      phoneNumber: true,
-      role: true,
-    },
+  // "Teachers who teach this subject" comes from real teaching assignments at
+  // any class, not from the teacher's advisory `subjectIds` credential list.
+  const assignments = await prisma.teachingAssignment.findMany({
+    where: { subjectId: doc._id, status: "active" },
+    select: { teacherId: true },
   });
+  const teacherIds = [...new Set(assignments.map((a) => a.teacherId))];
+
+  const teachers = teacherIds.length
+    ? await prisma.teacher.findMany({
+        where: { id: { in: teacherIds } },
+        select: {
+          id: true,
+          fullName: true,
+          profilePhoto: true,
+          phoneNumber: true,
+          role: true,
+        },
+      })
+    : [];
 
   doc.teachers = mapDoc(teachers);
   return doc;
@@ -348,7 +441,22 @@ export const subjectsRouter = crudRouter({
   statusField: true,
   dates: [],
   resolve: expandSubjectTeachers,
-  authz: { readRoles: STAFF_ROLES, writeRoles: ADMIN_ROLES },
+  authz: {
+    readRoles: STAFF_ROLES,
+    writeRoles: ADMIN_ROLES,
+    readScope: async (req, where) => {
+      if (req.user?.role !== "teacher") return;
+      const scope = await teacherScope(req.user.id);
+      pushScope(where, { id: { in: scope.subjectIds } });
+    },
+    readOneScope: async (req, doc) => {
+      if (req.user?.role !== "teacher") return;
+      const scope = await teacherScope(req.user.id);
+      if (!scope.subjectIds.includes(String(doc._id))) {
+        throw forbidden("You do not have access to this subject");
+      }
+    },
+  },
 });
 
 // ---------------------------------------------------------------------------
@@ -383,12 +491,16 @@ export const lessonsRouter = crudRouter({
     readRoles: [...STAFF_ROLES, "parent", "student"],
     writeRoles: STAFF_ROLES,
     readScope: async (req, where) => {
+      await scopePublishedTimetable(req, where);
       await scopeLessonsForTeacher(req, where);
       await scopeLessonsForParent(req, where);
       await scopeLessonsForStudent(req, where);
     },
     readOneScope: assertLessonReadAccess,
     writeScope: async (req, mode, target, payload) => {
+      if (payload?.timetableVersionId || target.timetableVersionId) {
+        throw forbidden("Versioned timetable lessons must be changed through the timetable management workflow");
+      }
       if (req.user?.role !== "teacher") return;
 
       if (mode === "delete") {
@@ -400,9 +512,15 @@ export const lessonsRouter = crudRouter({
 
       if (mode === "create") {
         // Ownership is always forced: a teacher cannot create a lesson that
-        // is registered to a different teacher.
+        // is registered to a different teacher, or teach a class-subject pair
+        // they are not assigned to.
         target.teacherId = req.user.id;
-        await assertTeacherClass(req, target.classId);
+        await assertTeacherPair(
+          req,
+          target.classId,
+          target.subjectId,
+          "You can only create lessons for a class and subject you teach"
+        );
         return;
       }
 
@@ -413,7 +531,16 @@ export const lessonsRouter = crudRouter({
       if (payload && payload.teacherId !== undefined && payload.teacherId !== req.user.id) {
         payload.teacherId = req.user.id;
       }
-      if (target.classId) await assertTeacherClass(req, target.classId);
+      const nextClassId = payload?.classId ?? target.classId ?? null;
+      const nextSubjectId = payload?.subjectId ?? target.subjectId ?? null;
+      if (nextClassId && nextSubjectId) {
+        await assertTeacherPair(
+          req,
+          nextClassId,
+          nextSubjectId,
+          "You can only move a lesson to a class and subject you teach"
+        );
+      }
     },
   },
   beforeWrite: assertLessonSchedule,
@@ -442,7 +569,10 @@ export const examsRouter = crudRouter({
   relationInputs: { lesson: "lessonId" },
   dates: ["startTime", "endTime"],
   dateField: "startTime",
-  postWhere: (where, query) => applyAfterDateFilter(where, query, "startsAfter", "startTime"),
+  postWhere: async (where, query) => {
+    applyAfterDateFilter(where, query, "startsAfter", "startTime");
+    await scopeByRequestedClassAndSubject(where, query);
+  },
   orderBy: { startTime: "desc" },
   authz: {
     readRoles: [...STAFF_ROLES, "parent", "student"],
@@ -487,7 +617,10 @@ export const assignmentsRouter = crudRouter({
   relationInputs: { lesson: "lessonId" },
   dates: ["startDate", "dueDate"],
   dateField: "startDate",
-  postWhere: (where, query) => applyAfterDateFilter(where, query, "dueAfter", "dueDate"),
+  postWhere: async (where, query) => {
+    applyAfterDateFilter(where, query, "dueAfter", "dueDate");
+    await scopeByRequestedClassAndSubject(where, query);
+  },
   orderBy: { startDate: "desc" },
   authz: {
     readRoles: [...STAFF_ROLES, "parent", "student"],

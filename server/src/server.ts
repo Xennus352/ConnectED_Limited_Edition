@@ -13,7 +13,7 @@ const app = createApp();
 const httpServer = http.createServer(app);
 const io = new Server(httpServer, {
   cors: {
-    origin: true,
+    origin: config.clientOrigins.length ? config.clientOrigins : false,
     credentials: true,
   },
 });
@@ -25,16 +25,16 @@ const banner = () => {
   console.log("  │            ConnectED API                 │");
   console.log("  └──────────────────────────────────────────┘");
   console.log(`  http://localhost:${config.port}/api/health`);
-  console.log(`  listening on 0.0.0.0:${config.port}`);
+  console.log(`  listening on port ${config.port}`);
   console.log("");
 };
 
-const server = httpServer.listen(config.port, async () => {
+const server = httpServer.listen(config.port, process.env.HOST || (process.env.NODE_ENV === "production" ? "127.0.0.1" : "0.0.0.0"), async () => {
   banner();
 
   try {
     await prisma.$runCommandRaw({ ping: 1 });
-    console.log(`  ✔ mongodb ready (${config.databaseUrl})`);
+    console.log("  ✔ mongodb ready");
   } catch (error: any) {
     console.error("  ✖ mongodb is not reachable:", error?.message);
     console.error("    start it with:  docker compose up -d");

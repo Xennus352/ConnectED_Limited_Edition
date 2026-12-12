@@ -37,10 +37,10 @@ const AuthPageView: React.FC = () => {
           {(props) => (
             <Form className='flex flex-col gap-4' autoComplete='true'>
               <InputField
-                label={t("auth.username")}
-                name='username'
-                type='text'
-                placeholder={t("auth.enter_your_username")}
+                label={t("auth.email")}
+                name='email'
+                type='email'
+                placeholder={t("auth.enter_your_email")}
               />
 
               <InputField
@@ -52,7 +52,7 @@ const AuthPageView: React.FC = () => {
 
               <CheckboxField label={t("auth.rememberMe")} name='rememberMe' />
 
-              {props.touched.username ||
+              {props.touched.email ||
                 props.touched.password ||
                 (error && <span className='error mx-auto'>{error}</span>)}
 

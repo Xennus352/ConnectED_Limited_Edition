@@ -2,29 +2,28 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 
 import { Chart } from "./customs";
-import DropDown from "../dropdown";
 import CardTitle from "../card-title";
-import { Card } from "@/components/ui/card";
+import { GlassCard } from "@/components/ui/glass/GlassCard";
 import useFinanceChartFeatures from "./features";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const FinanceChart: React.FC<{loading: boolean}> = ({loading}) => {
   const { t } = useTranslation();
   const { data } = useFinanceChartFeatures();
+  const hasCosts = data.some((item: { fuel?: number; maintenance?: number }) => (item.fuel ?? 0) > 0 || (item.maintenance ?? 0) > 0);
 
   return (
-    <Card className='relative p-4 h-[340px]'>
-      <CardTitle>{t('admin_dashboard.finance_chart')}</CardTitle>      
-      <DropDown />
+    <GlassCard className='relative h-[340px]'>
+      <CardTitle>Transport operating costs</CardTitle>
 
 
       {/* ---------------------- CHART ---------------------- */}
-      {loading ? <Skeleton className='h-[270px] w-full mt-2' /> : data.length === 0 ? (
+      {loading ? <Skeleton className='h-[270px] w-full mt-2' /> : !hasCosts ? (
         <p>{t('admin_dashboard.no_data_available')}</p>
       ) : (
         <Chart data={data} />
       )}
-    </Card>
+    </GlassCard>
   );
 };
 

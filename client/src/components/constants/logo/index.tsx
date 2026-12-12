@@ -1,5 +1,3 @@
-import logo from '@/assets/icons/logo.svg';
-
 interface LogoProps {
   size?: 'small' | 'medium' | 'large'; 
 }
@@ -13,7 +11,7 @@ const Logo: React.FC<LogoProps> = ({
     large: 'w-[80px] sm:w-[90px] sm:w-[100px] md:w-[110px]', // Large size
   };
 
-  return <img src={logo} className={sizeClasses[size]} alt="Logo" />;
+  return <img src="/connected-logo.jpeg" className={`${sizeClasses[size]} rounded-2xl object-cover shadow-lg`} alt="ConnectED" />;
 };
 
 export default Logo;

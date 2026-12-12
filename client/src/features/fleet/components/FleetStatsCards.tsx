@@ -93,7 +93,7 @@ const FleetStatsCards: React.FC<{ compact?: boolean }> = ({ compact = false }) =
             />
             <div className='min-w-0'>
               <p className='text-lg font-semibold leading-none'>{stats[tile.key]}</p>
-              <p className='truncate text-[11px] text-muted-foreground'>
+              <p className='truncate text-[13px] text-muted-foreground'>
                 {t(tile.label)}
               </p>
             </div>

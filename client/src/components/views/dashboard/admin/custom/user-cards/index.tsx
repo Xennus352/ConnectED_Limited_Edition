@@ -1,49 +1,39 @@
 import React from "react";
-import classNames from "classnames";
+import { Link } from "react-router-dom";
 
-import DropDown from "../dropdown";
-import CardTitle from "../card-title";
-import { Card } from "@/components/ui/card";
 import useUserCardsFeatures from "./features";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TiltCard } from "@/components/ui/glass/TiltCard";
 
 const UserCards: React.FC<{ loading: boolean }> = ({ loading }) => {
   const { items } = useUserCardsFeatures();
 
-  const getClassForUrl = (url: string) => {
-    const urlClassMap: Record<string, string> = {
-      admins: "bg-primary",
-      teachers: "bg-warning",
-      students: "bg-success",
-      subjects: "bg-accent-strong",
-    };
-    return urlClassMap[url] || "bg-muted";
-  };
-
   return (
-    <div className='grid auto-rows-min gap-4 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4'>
+    <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
       {items?.map((item) => (
-        <Card key={item._id} className='relative p-4'>
-          <div className='flex flex-col gap-2'>
-            {loading ? (
-              <Skeleton className='w-[85%] h-14' />
-            ) : (
-              <h3 className='text-[32px] sm:text-[36px] md:text-[40px] font-bold'>
-                {item.count}
-              </h3>
-            )}
-            <div className='flex items-center gap-2'>
-              <span
-                className={classNames(
-                  "block w-4 h-4 rounded-full",
-                  getClassForUrl(item.url)
-                )}
-              />
-              <CardTitle>{item?.title}</CardTitle>
+        <TiltCard key={item._id} intensity={4.5} lift={3} className="h-full min-w-0">
+          <Link
+            to={`/list/${item.url}`}
+            className="glass-strong flex h-full min-w-0 flex-col justify-between p-4 sm:p-5"
+          >
+            <p className="truncate text-xs font-medium text-muted-foreground">
+              {item?.title}
+            </p>
+
+            <div className="mt-3 flex items-baseline justify-between gap-2">
+              {loading ? (
+                <Skeleton className="h-8 w-16" />
+              ) : (
+                <span className="font-display text-2xl font-bold leading-none tracking-tight tabular-nums text-foreground sm:text-[30px]">
+                  {item.count}
+                </span>
+              )}
+              <span className="text-[11px] font-semibold text-primary">
+                Active
+              </span>
             </div>
-          </div>
-          <DropDown url={`/list/${item.url}`} />
-        </Card>
+          </Link>
+        </TiltCard>
       ))}
     </div>
   );

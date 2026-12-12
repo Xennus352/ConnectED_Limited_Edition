@@ -39,7 +39,18 @@ export const useColumns = () => {
       header: ({ column }) => (
         <ColumnHeader column={column} title='role' />
       ),
-      cell: ({ row }) => t(`role.${row.original.role}`),
+      cell: ({ row }) => {
+        const rawRole = String(row.original.role || "admin");
+        const fallback = rawRole
+          .toLowerCase()
+          .replace(/[-_]/g, " ")
+          .replace(/\b\w/g, (c) => c.toUpperCase());
+        return (
+          <span className="inline-flex items-center rounded-full border border-[hsl(var(--accent-primary)/0.28)] bg-[hsl(var(--accent-primary)/0.1)] px-2.5 py-0.5 text-xs font-semibold text-primary">
+            {t(`role.${rawRole.toLowerCase()}`, fallback)}
+          </span>
+        );
+      },
     },
     {
       accessorKey: "phoneNumber",

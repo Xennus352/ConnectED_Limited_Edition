@@ -15,7 +15,7 @@ const ParentComponent: React.FC = () => {
       chartData={performanceData}
       centerLabelValue="9.2"
       centerLabelDescription="of 10 max LTS"
-      footerText="1st Semester - 2nd Semester"
+      footerText="Term 1 - Term 2"
     />
   );
 };

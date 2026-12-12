@@ -3,3 +3,10 @@ dist
 *.log
 .env
 .DS_Store
+
+.production/
+BULK_USER_CREDENTIALS.json
+mongo-keyfile/
+server/private-uploads/
+
+server/.env.production

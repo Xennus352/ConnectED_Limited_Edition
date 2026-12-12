@@ -46,13 +46,13 @@ const AttendanceChart: React.FC<PropsI> = ({ data }) => {
         />
         <Bar
           dataKey='present'
-          fill='hsl(var(--success))'
+          fill='hsl(var(--accent-primary))'
           legendType='circle'
           radius={[10, 10, 0, 0]}
         />
         <Bar
           dataKey='absent'
-          fill='hsl(var(--error))'
+          fill='hsl(var(--accent-danger))'
           legendType='circle'
           radius={[10, 10, 0, 0]}
         />

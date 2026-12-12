@@ -143,7 +143,7 @@ const ChatList: React.FC<PropsI> = ({
                           {other?.fullName || t("messages.unknown_user")}
                         </p>
                         {item.lastMessage ? (
-                          <span className="shrink-0 text-xs text-muted-foreground">
+                          <span className="shrink-0 text-sm font-medium text-foreground/90">
                             {format(new Date(item.lastMessage.createdAt), "HH:mm")}
                           </span>
                         ) : null}

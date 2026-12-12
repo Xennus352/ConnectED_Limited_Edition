@@ -3,7 +3,6 @@ export { default as ExamFormModal } from "./ExamFormModal";
 export { default as ClassFormModal } from "./ClassFormModal";
 export { default as RoomFormModal } from "./RoomFormModal";
 export { default as EventFormModal } from "./EventFormModal";
-export { default as ResultFormModal } from "./ResultFormModal";
 export { default as LessonFormModal } from "./LessonFormModal";
 export { default as BookDetailsModal } from "./BookDetailsModal";
 export { default as SubjectFormModal } from "./SubjectFormModal";

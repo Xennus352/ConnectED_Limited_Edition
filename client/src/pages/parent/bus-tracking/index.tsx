@@ -103,7 +103,7 @@ const BusChoice = ({ bus, selected, onClick }: { bus: FleetBus; selected: boolea
 );
 
 const StatusPill = ({ status }: { status: string }) => (
-  <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${status === "RUNNING" ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "bg-muted text-muted-foreground"}`}>{status.toLowerCase().replace(/_/g, " ")}</span>
+  <span className={`shrink-0 rounded-full px-2.5 py-1 text-[13px] font-semibold ${status === "RUNNING" ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "bg-muted text-muted-foreground"}`}>{status.toLowerCase().replace(/_/g, " ")}</span>
 );
 
 const InfoRow = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) => (

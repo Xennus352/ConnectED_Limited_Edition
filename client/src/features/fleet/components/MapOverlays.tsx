@@ -64,7 +64,7 @@ export const ConnectionLostBanner: React.FC<{ onRetry?: () => void }> = ({ onRet
             size='sm'
             variant='outline'
             onClick={onRetry}
-            className='h-6 px-2 text-[11px]'
+            className='h-6 px-2 text-[13px]'
           >
             {t("fleet.action.retry")}
           </Button>

@@ -2,28 +2,30 @@ name: connect-ed
 
 services:
   mongodb:
-    image: mongo:7
-    container_name: connect-ed-mongodb
+    image: mongo@sha256:41e8195b2791692695e1dc9bd21cd51d0a3af05fff8ace9304a5c1acf94f1ae1
+    container_name: connectED
     restart: unless-stopped
-    # Prisma transactions require a replica set — single-node is enough here.
-    command: ["--replSet", "rs0", "--bind_ip_all"]
+    entrypoint: ["/init-scripts/mongo-entrypoint.sh"]
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27117:27017"
     volumes:
       - connect_ed_mongodb_data:/data/db
+      - connect_ed_mongodb_config:/data/configdb
+      - ./mongo-keyfile:/etc/mongo-keyfile:ro
+      - ./mongo-entrypoint.sh:/init-scripts/mongo-entrypoint.sh:ro
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: "${MONGO_ROOT_USER:-admin}"
+      MONGO_INITDB_ROOT_PASSWORD: "${MONGO_ROOT_PASSWORD}"
+      MONGO_INITDB_DATABASE: "connected"
+      MONGO_APP_USER: "appuser"
+      MONGO_APP_PASSWORD: "${MONGO_APP_PASSWORD}"
     healthcheck:
-      test:
-        [
-          "CMD",
-          "mongosh",
-          "--quiet",
-          "--eval",
-          "try { rs.status().ok } catch(e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'127.0.0.1:27017'}]}).ok }",
-        ]
+      test: ["CMD", "mongosh", "--quiet", "--eval", "const c = new Mongo(); const a = c.getDB('admin'); a.auth(process.env.MONGO_INITDB_ROOT_USERNAME, process.env.MONGO_INITDB_ROOT_PASSWORD); if (a.runCommand({ping:1}).ok !== 1 || !a.hello().isWritablePrimary) quit(1)"]
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 10s
+      start_period: 30s
 
 volumes:
   connect_ed_mongodb_data:
+  connect_ed_mongodb_config:

@@ -9,6 +9,8 @@ export type StudentLesson = {
   startTime: string;
   endTime: string;
   status?: string;
+  teacherLabel?: string | null;
+  roomLabel?: string | null;
   teacher?: { fullName?: string } | null;
   subject?: { name?: string } | null;
   class?: { name?: string } | null;
@@ -25,7 +27,9 @@ export const useStudentTimetable = () => {
       const response = await axios.get("/lessons", { params: { page: 1, limit: 100 } });
       return (Array.isArray(response.data?.data) ? response.data.data : response.data?.data?.data ?? []) as StudentLesson[];
     },
-    staleTime: 60_000,
+    staleTime: 15_000,
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
     retry: 1,
   });
 };

@@ -1,5 +1,4 @@
 import React from "react";
-import { useTranslation } from "react-i18next";
 
 import {
   LineChart,
@@ -13,7 +12,6 @@ import {
 } from "recharts";
 
 const FinanceChart: React.FC<any> = ({ data }) => {
-  const { t } = useTranslation();
 
   return (
     <ResponsiveContainer width='100%' height='90%'>
@@ -57,16 +55,16 @@ const FinanceChart: React.FC<any> = ({ data }) => {
         />
         <Line
           type='monotone'
-          dataKey='income'
-          name={t("admin_dashboard.income")}
-          stroke='hsl(var(--success))'
+          dataKey='fuel'
+          name='Fuel'
+          stroke='hsl(var(--accent-secondary))'
           strokeWidth={5}
         />
         <Line
           type='monotone'
-          dataKey='expense'
-          name={t("admin_dashboard.expense")}
-          stroke='hsl(var(--error))'
+          dataKey='maintenance'
+          name='Maintenance'
+          stroke='hsl(var(--accent-danger))'
           strokeWidth={5}
         />
       </LineChart>

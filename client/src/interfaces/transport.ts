@@ -172,6 +172,7 @@ export interface IFuelRecord {
   _id: string;
   busId: string;
   liters?: number;
+  fuelGrade?: string | null;
   pricePerLiter?: number | null;
   totalCost?: number | null;
   station?: string;

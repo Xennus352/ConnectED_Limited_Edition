@@ -13,6 +13,9 @@
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 
+import { gradeFor } from "../src/lib/grading";
+import { attendanceSessionKey } from "../src/modules/records/attendance-domain";
+
 const prisma = new PrismaClient();
 
 // ---------------------------------------------------------------------------
@@ -64,6 +67,15 @@ const at = (daysFromNow: number, hour = 9, minute = 0): Date => {
 };
 
 const minutesAgo = (minutes: number): Date => new Date(now.getTime() - minutes * 60 * 1000);
+
+/** The school calendar day (Asia/Yangon) for a timestamp, as `YYYY-MM-DD`. */
+const dateInYangon = (date: Date): string =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Yangon",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
 
 /** A Taungoo address in Myanmar script. */
 const address = (no: string, street: string, ward: string) =>
@@ -340,7 +352,7 @@ async function main() {
     { fullName: "ဝေဝေအောင်", username: "student7", gender: "female", class: "6 A", birthday: "2014-05-30", bio: "Grade 6 student, junior librarian." },
     { fullName: "ဟိန်းထက်အောင်", username: "student8", gender: "male", class: "11 A", birthday: "2007-11-16", bio: "Grade 11 student, science stream." },
     { fullName: "သီတာလွင်", username: "student9", gender: "female", class: "11 A", birthday: "2008-04-02", bio: "Grade 11 student, Red Cross volunteer." },
-    { fullName: "အောင်ကျော်မင်း", username: "student10", gender: "male", class: "12 A", birthday: "2006-08-21", bio: "Grade 12 student, university hopeful." },
+    { fullName: "အောင်ကျော်မင်း", username: "student10", gender: "male", class: "12 A", birthday: "2006-08-21", bio: "Grade 12 student, honors mathematics track." },
     { fullName: "ယမင်းခိုင်", username: "student11", gender: "female", class: "12 A", birthday: "2006-10-09", bio: "Grade 12 student, head prefect." },
   ];
 
@@ -452,10 +464,43 @@ async function main() {
             classId: cls.id,
             teacherId: teacher.id,
             roomId: cls.roomId,
+            // Explicit null (not omitted): the un-versioned lessons are read
+            // back with `timetableVersionId: null`, and a *missing* field never
+            // matches through Prisma's MongoDB `$expr` filters.
+            timetableVersionId: null,
           },
         });
       }
     }
+  }
+
+  // ------------------------------------------------ teaching assignments
+  // The authoritative teacher↔class↔subject scope. Teacher-facing academic
+  // pages (lessons, exams, assignments, results, attendance) are filtered by
+  // these exact pairs, so they are derived from the timetable above to stay
+  // consistent with the lessons each teacher actually delivers.
+  const timetableRows = await prisma.lesson.findMany({
+    select: { teacherId: true, classId: true, subjectId: true },
+  });
+
+  const assignedPairs = new Set<string>();
+  let teachingAssignments = 0;
+
+  for (const lesson of timetableRows) {
+    if (!lesson.teacherId || !lesson.classId || !lesson.subjectId) continue;
+    const key = `${lesson.teacherId}:${lesson.classId}:${lesson.subjectId}`;
+    if (assignedPairs.has(key)) continue;
+    assignedPairs.add(key);
+
+    await prisma.teachingAssignment.create({
+      data: {
+        status: "active",
+        teacherId: lesson.teacherId,
+        classId: lesson.classId,
+        subjectId: lesson.subjectId,
+      },
+    });
+    teachingAssignments++;
   }
 
   // ------------------------------------------------- exams & assignments
@@ -483,6 +528,8 @@ async function main() {
             name: `${lesson.name} — ${i === 0 ? "Midterm" : "Final"} Exam`,
             startTime: at(i === 0 ? -7 : 7, 9),
             endTime: at(i === 0 ? -7 : 7, 11),
+            totalMarks: 100,
+            weight: 60,
             lessonId: lesson.id,
           },
         })
@@ -494,6 +541,8 @@ async function main() {
             name: `${lesson.name} — ${i === 0 ? "Homework 1" : "Homework 2"}`,
             startDate: at(i === 0 ? -3 : -1, 8),
             dueDate: at(i === 0 ? 4 : 5, 23),
+            totalMarks: 50,
+            weight: 40,
             lessonId: lesson.id,
           },
         })
@@ -505,34 +554,75 @@ async function main() {
   }
 
   // -------------------------------------------------------------- results
-  const scoreFor = (seed: number) => 45 + ((seed * 17) % 51); // 45..95
+  // A realistic mark sheet: each student has a stable "ability" so their
+  // results are internally consistent, plus a little per-assessment noise.
+  // Every result carries a full mark, a derived percentage/grade/GPA, is
+  // published (past assessments are released), and records the class teacher
+  // who entered it.
+  const lessonSubject = new Map<string, string | null>();
+  for (const lesson of await prisma.lesson.findMany({ select: { id: true, subjectId: true } })) {
+    lessonSubject.set(lesson.id, lesson.subjectId ?? null);
+  }
+
+  const abilityFor = (index: number) => 42 + ((index * 13) % 54); // 42..95
+  const varianceFor = (seed: number) => ((seed * 7) % 17) - 8; // -8..8
+  const clampPct = (value: number) => Math.min(100, Math.max(0, value));
+
+  const remarkFor = (percentage: number) =>
+    percentage >= 85
+      ? "Excellent work — keep it up."
+      : percentage < 40
+        ? "Needs extra support; please revise this topic."
+        : "";
 
   let scoreSeed = 1;
+  let studentIndex = 0;
+
   for (const def of studentDefs) {
     const cls = classes[def.class];
     const student = students[def.username];
+    const classTeacher = teachers[cls.teacherUsername];
+    const ability = abilityFor(studentIndex++);
 
-    for (const exam of classExams[def.class] ?? []) {
+    const writeResult = async (
+      totalMarks: number,
+      weight: number,
+      subjectId: string | null,
+      link: { examId?: string; assignmentId?: string }
+    ) => {
+      const percentage = clampPct(ability + varianceFor(scoreSeed++));
+      const score = Math.round((percentage / 100) * totalMarks);
+      const graded = gradeFor(score, totalMarks);
+
       await prisma.result.create({
         data: {
-          score: scoreFor(scoreSeed++),
-          description: "Exam result",
+          score,
+          totalMarks,
+          weight,
+          percentage: graded.percentage,
+          grade: graded.grade,
+          gradePoint: graded.gradePoint,
+          status: "published",
+          publishedAt: at(-6 + (weight % 3), 12),
+          remarks: remarkFor(graded.percentage),
+          description: link.examId ? "Exam result" : "Assignment result",
           studentId: student.id,
-          examId: exam.id,
           classId: cls.id,
+          subjectId,
+          recordedById: classTeacher?.id ?? null,
+          recordedByModel: "teacher",
+          ...link,
         },
       });
+    };
+
+    for (const exam of classExams[def.class] ?? []) {
+      await writeResult(100, 60, lessonSubject.get(exam.lessonId) ?? null, { examId: exam.id });
     }
 
     for (const assignment of classAssignments[def.class] ?? []) {
-      await prisma.result.create({
-        data: {
-          score: scoreFor(scoreSeed++),
-          description: "Assignment result",
-          studentId: student.id,
-          assignmentId: assignment.id,
-          classId: cls.id,
-        },
+      await writeResult(50, 40, lessonSubject.get(assignment.lessonId) ?? null, {
+        assignmentId: assignment.id,
       });
     }
   }
@@ -565,6 +655,60 @@ async function main() {
     }
   }
 
+  // ------------------------------------------- attendance sessions
+  // Session headers back the classroom workspace and the finalize/audit flow.
+  // They use the same (class, school-day, lesson) identity the API derives at
+  // runtime, so opening a day/period in the UI finds the existing session
+  // instead of backfilling a fresh one. Today's session stays open; past days
+  // are finalized.
+  const today = dateInYangon(new Date());
+  const attendanceRows = await prisma.attendance.findMany({
+    select: { id: true, classId: true, lessonId: true, date: true },
+    orderBy: { date: "asc" },
+  });
+
+  const sessionIdByKey = new Map<string, string>();
+
+  for (const row of attendanceRows) {
+    if (!row.classId) continue;
+    const schoolDate = dateInYangon(row.date);
+    const key = attendanceSessionKey(row.classId, schoolDate, row.lessonId);
+
+    let sessionId = sessionIdByKey.get(key);
+    if (!sessionId) {
+      const lesson = row.lessonId
+        ? await prisma.lesson.findUnique({
+            where: { id: row.lessonId },
+            select: { teacherId: true, subjectId: true },
+          })
+        : null;
+
+      const session = await prisma.attendanceSession.create({
+        data: {
+          sessionKey: key,
+          mode: row.lessonId ? "lesson" : "daily",
+          date: row.date,
+          status: schoolDate === today ? "in_progress" : "finalized",
+          revision: 1,
+          classId: row.classId,
+          lessonId: row.lessonId ?? null,
+          subjectId: lesson?.subjectId ?? null,
+          teacherId: lesson?.teacherId ?? null,
+          createdById: lesson?.teacherId ?? null,
+          createdByModel: lesson?.teacherId ? "teacher" : "admin",
+          finalizedAt: schoolDate === today ? null : row.date,
+        },
+      });
+      sessionId = session.id;
+      sessionIdByKey.set(key, sessionId);
+    }
+
+    await prisma.attendance.update({
+      where: { id: row.id },
+      data: { sessionId },
+    });
+  }
+
   // ------------------------------------------------ announcements & events
   // `status` values match the client's announcement_status_options.
   // `class: null` posts to the whole school (shown as "General").
@@ -580,7 +724,7 @@ async function main() {
     { name: "ကျောင်းလခပေးသွင်းရန် အသိပေးခြင်း", description: "School fees for the second term are due by the 30th of this month.", class: null, days: 2, status: "approved", author: "admin" },
     { name: "Uniform Inspection Week", description: "Daily uniform inspections run all week; full uniform is required.", class: "8 B", days: 3, status: "pending", author: "teacher4" },
     { name: "Science Fair Projects Due", description: "Grade 9 science fair projects and display boards are due next Friday.", class: "9 B", days: 7, status: "approved", author: "teacher4" },
-    { name: "Grade 12 University Application Workshop", description: "Guidance on university applications and scholarships for final-year students.", class: "12 A", days: 9, status: "approved", author: "admin2" },
+    { name: "Grade 12 Matriculation Exam Preparation Workshop", description: "Guided review and exam strategy workshop for Grade 12 private school students.", class: "12 A", days: 9, status: "approved", author: "admin2" },
     { name: "မီးလောင်မှု လေ့ကျင့်ခန်း (Fire Drill)", description: "A whole-school fire drill will be held this Thursday. Follow teacher instructions.", class: null, days: 1, status: "approved", author: "admin" },
     { name: "Football Team Selection", description: "Final selection for the school football team has concluded.", class: "10 A", days: -3, status: "finished", author: "teacher" },
     { name: "Mid-Term Break", description: "School will be closed for the mid-term break. Classes resume the following Monday.", class: null, days: 10, status: "approved", author: "admin" },
@@ -617,7 +761,7 @@ async function main() {
     { name: "Annual Sports Meet", description: "Inter-house athletics at the Taungoo stadium.", class: "11 A", start: -5, end: -4, status: "finished", author: "admin" },
     { name: "Science Exhibition", description: "Student science and robotics projects on display.", class: "9 A", start: 6, end: 6, status: "approved", author: "teacher4" },
     { name: "Myanmar Cultural Day", description: "Traditional dance, music and food fair.", class: "8 B", start: 12, end: 12, status: "approved", author: "teacher1" },
-    { name: "University Orientation Talk", description: "Guidance session for Grade 12 students.", class: "12 A", start: 9, end: 9, status: "approved", author: "admin2" },
+    { name: "Grade 12 Parent-Teacher Academic Seminar", description: "Academic progress and matriculation preparation session for Grade 12 students and parents.", class: "12 A", start: 9, end: 9, status: "approved", author: "admin2" },
     { name: "Field Trip — Shwe San Daw", description: "History field trip to the Shwe San Daw Pagoda.", class: "7 A", start: 15, end: 15, status: "pending", author: "teacher3" },
     { name: "Parent–Teacher Conference", description: "Termly conference in the multi-purpose hall.", class: "10 A", start: 3, end: 3, status: "pending", author: "admin" },
   ];
@@ -660,8 +804,8 @@ async function main() {
       ],
     },
     {
-      name: "Taungoo University Line",
-      description: "တက္ကသိုလ် လမ်းကြောင်း — market to university via the degree college.",
+      name: "Taungoo North School Express",
+      description: "မြောက်ပိုင်း ကျောင်းကားလမ်းကြောင်း — ဈေးကြီးမှ မြောက်ပိုင်းရပ်ကွက်များတစ်လျှောက် ကျောင်းသို့။",
       startLocation: "မြို့မ ဈေး",
       endLocation: "တောင်ငူ တက္ကသိုလ်",
       estimatedDuration: 40,
@@ -765,7 +909,7 @@ async function main() {
   // -------------------------------------------------------------- drivers
   const driverDefs = [
     { fullName: "ဦးမြင့်ဦး", username: "driver", gender: "male", busIndex: 0, phone: "+959420009988", birthday: "1972-04-10", bio: "Downtown circular route driver." },
-    { fullName: "ဦးသိန်းဇော်", username: "driver1", gender: "male", busIndex: 1, phone: "+959420009989", birthday: "1975-08-19", bio: "University line driver." },
+    { fullName: "ဦးသိန်းဇော်", username: "driver1", gender: "male", busIndex: 1, phone: "+959420009989", birthday: "1975-08-19", bio: "North School Express route driver." },
     { fullName: "ဦးမောင်မောင်", username: "driver2", gender: "male", busIndex: 2, phone: "+959420009990", birthday: "1980-12-01", bio: "Oktwin road route driver." },
     { fullName: "ဦးစိုးဝင်း", username: "driver3", gender: "male", busIndex: 3, phone: "+959420009991", birthday: "1978-11-23", bio: "Yedashe cruiser route driver." },
   ];
@@ -1171,10 +1315,12 @@ async function main() {
     subjects: await prisma.subject.count(),
     classes: await prisma.class.count(),
     lessons: await prisma.lesson.count(),
+    teachers_assigned: await prisma.teachingAssignment.count(),
     exams: await prisma.exam.count(),
     assignments: await prisma.assignment.count(),
     results: await prisma.result.count(),
     attendances: await prisma.attendance.count(),
+    attendance_sessions: await prisma.attendanceSession.count(),
     announcements: await prisma.announcement.count(),
     events: await prisma.event.count(),
     routes: await prisma.route.count(),
@@ -1188,7 +1334,9 @@ async function main() {
 
   Users      admin ${counts.admins}  ·  teacher ${counts.teachers}  ·  student ${counts.students}  ·  parent ${counts.parents}  ·  driver ${counts.drivers}
   Academics  rooms ${counts.rooms}  ·  subjects ${counts.subjects}  ·  classes ${counts.classes}  ·  lessons ${counts.lessons}
-             exams ${counts.exams}  ·  assignments ${counts.assignments}  ·  results ${counts.results}  ·  attendances ${counts.attendances}
+             teaching assignments ${counts.teachers_assigned}
+             exams ${counts.exams}  ·  assignments ${counts.assignments}  ·  results ${counts.results}
+             attendances ${counts.attendances}  ·  attendance sessions ${counts.attendance_sessions}
              announcements ${counts.announcements}  ·  events ${counts.events}
   Transport  routes ${counts.routes}  ·  buses ${counts.buses}  ·  trips ${counts.trips}  ·  messages ${counts.conversations} threads
              Bus positions are centred on Taungoo (${TAUNGOO.lat}, ${TAUNGOO.lng}).

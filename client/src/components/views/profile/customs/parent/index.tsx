@@ -1,167 +1,186 @@
 import React from "react";
-import classNames from "classnames";
-import { Form, Formik } from "formik";
 import { useTranslation } from "react-i18next";
-import { toFormikValidationSchema } from "zod-formik-adapter";
-
+import { format } from "date-fns";
 import {
-  InputField,
-  SelectField,
-  ProfileUploadImageField,
-} from "@/components/form";
-import useMockData from "@/utils";
-import { LoadingSpinner } from "@/tools";
+  BadgeCheck,
+  BookOpen,
+  CalendarDays,
+  Info,
+  Mail,
+  MapPin,
+  Phone,
+  UserRound,
+} from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import useProfilePageFeatures from "./features";
-import { Button } from "@/components/ui/button";
-import FormSubtitle from "@/components/form/subtitle";
-import { useUserValidation } from "@/validations/users";
-import { IStudent } from "@/interfaces/user";
 
-const Parents: React.FC = () => {
-  const {
-    error,
-    loading,
-    handleCancel,
-    initialValues,
-    isFormChanged,
-    handleFormSubmit,
-    isParentDataLoading,
-  } = useProfilePageFeatures();
+interface IProfileBlock {
+  label: string;
+  icon: React.ReactNode;
+  value: string;
+  fullWidth?: boolean;
+}
+
+/**
+ * Parent profile is strictly read-only: account records are owned by the
+ * school administration (the server rejects parent writes with a 403).
+ * This view shows the parent their real details instead of an edit form
+ * whose submit would just fail.
+ */
+const ParentProfile: React.FC = () => {
   const { t } = useTranslation();
-  const { validateParent } = useUserValidation();
+  const { initialValues, error, isParentDataLoading } =
+    useProfilePageFeatures();
 
-  const { parent_status_options } = useMockData();
+  const extendedValues = initialValues as typeof initialValues & {
+    gender?: string;
+    birthday?: string | Date;
+    address?: string;
+    bio?: string;
+  };
+
+  const details: Array<IProfileBlock> = [
+    {
+      label: t("user_form.username"),
+      icon: <UserRound className='h-4 w-4 text-muted-foreground' />,
+      value: extendedValues.username || "—",
+    },
+    {
+      label: t("user_form.email"),
+      icon: <Mail className='h-4 w-4 text-muted-foreground' />,
+      value: extendedValues.email || "—",
+    },
+    {
+      label: t("user_form.phoneNumber"),
+      icon: <Phone className='h-4 w-4 text-muted-foreground' />,
+      value: extendedValues.phoneNumber || "—",
+    },
+    {
+      label: t("user_form.gender"),
+      icon: <UserRound className='h-4 w-4 text-muted-foreground' />,
+      value: extendedValues.gender
+        ? t(`user_form.${extendedValues.gender}`)
+        : "—",
+      fullWidth: true,
+    },
+    {
+      label: t("user_form.birthday"),
+      icon: <CalendarDays className='h-4 w-4 text-muted-foreground' />,
+      value: extendedValues.birthday
+        ? format(new Date(extendedValues.birthday), "MMMM dd, yyyy")
+        : "—",
+      fullWidth: true,
+    },
+  ];
 
   return (
-    <Formik
-      enableReinitialize
-      onSubmit={handleFormSubmit}
-      initialValues={initialValues}
-      validationSchema={toFormikValidationSchema(validateParent)}
-    >
-      {(props: any) => {
-        const formChanged = isFormChanged(props.values);
-        return (
-          <Form className='pt-6' autoComplete='true'>
-            <div className='grid grid-cols-[auto_1fr] gap-10 px-4'>
-              <div className='flex justify-center'>
-                <ProfileUploadImageField
-                  name='profilePhoto'
-                  label={t("user_form.profilePhoto")}
-                  loading={isParentDataLoading}
-                />
+    <div className='pt-6'>
+      {isParentDataLoading ? (
+        <>
+          <div className='flex items-center gap-4 rounded-xl border bg-card p-5'>
+            <Skeleton className='h-16 w-16 rounded-full' />
+            <div className='flex-1 space-y-2'>
+              <Skeleton className='h-5 w-40' />
+              <Skeleton className='h-4 w-24' />
+            </div>
+          </div>
+          <div className='mt-4 grid gap-3 sm:grid-cols-2'>
+            {Array.from({ length: 5 }, (_, index) => (
+              <Skeleton key={index} className='h-16 rounded-xl' />
+            ))}
+          </div>
+        </>
+      ) : error ? (
+        <div className='rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-6 text-center text-sm text-destructive'>
+          {error}
+        </div>
+      ) : (
+        <>
+          {/* Identity header */}
+          <div className='flex flex-wrap items-center gap-4 rounded-xl border bg-card p-5 shadow-sm'>
+            {initialValues.profilePhoto ? (
+              <img
+                src={initialValues.profilePhoto}
+                alt={initialValues.fullName}
+                className='h-16 w-16 rounded-full border object-cover'
+              />
+            ) : (
+              <div className='flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-2xl font-bold text-primary'>
+                {(initialValues.fullName || "P").charAt(0)}
               </div>
-              <div className='flex flex-col gap-4'>
-                <FormSubtitle>{t("user_form.user_login_info")}</FormSubtitle>
+            )}
+            <div className='min-w-0 flex-1'>
+              <div className='flex flex-wrap items-center gap-2'>
+                <h3 className='text-lg font-bold tracking-tight'>
+                  {initialValues.fullName || "—"}
+                </h3>
+                <Badge variant='default'>
+                  <BookOpen className='mr-1 h-3 w-3' />
+                  {t("parent_dashboard.role_parent")}
+                </Badge>
+              </div>
+              <p className='mt-0.5 flex items-center gap-1.5 text-sm text-muted-foreground'>
+                <BadgeCheck className='h-4 w-4 text-success' />
+                {t("parent_dashboard.profile_status", {
+                  status: t(`data-table.status_options.${initialValues.status || "active"}`),
+                })}
+              </p>
+            </div>
+          </div>
 
-                <div className='grid md:grid-cols-2 gap-4'>
-                  <InputField
-                    type='text'
-                    name='username'
-                    label={t("user_form.username")}
-                    placeholder={t("user_form.enter_your_username")}
-                    loading={isParentDataLoading}
-                  />
-
-                  <InputField
-                    type='password'
-                    name='password'
-                    label={t("user_form.password")}
-                    placeholder={t("user_form.enter_your_password")}
-                    loading={isParentDataLoading}
-                  />
+          {/* Details grid */}
+          <div className='mt-4 grid gap-3 sm:grid-cols-2'>
+            {details.map((detail) => (
+              <div
+                key={detail.label}
+                className={`flex items-start gap-3 rounded-xl border bg-card p-4 shadow-sm${detail.fullWidth ? " sm:col-span-2" : ""}`}
+              >
+                <span className='flex shrink-0 items-center justify-center rounded-lg bg-muted mt-0.5'>
+                  {detail.icon}
+                </span>
+                <div className='min-w-0'>
+                  <p className='text-xs text-muted-foreground'>{detail.label}</p>
+                  <p className='break-words text-sm font-medium [overflow-wrap:anywhere]'>
+                    {detail.value}
+                  </p>
                 </div>
-
-                <FormSubtitle>{t("user_form.user_info")}</FormSubtitle>
-
-                <div className='grid md:grid-cols-2 gap-4'>
-                  <InputField
-                    type='text'
-                    name='fullName'
-                    label={t("user_form.fullName")}
-                    placeholder={t("user_form.enter_your_fullName")}
-                    loading={isParentDataLoading}
-                  />
-
-                  <InputField
-                    type='text'
-                    name='phoneNumber'
-                    label={t("user_form.phoneNumber") + " (+9594)"}
-                    placeholder={t("user_form.enter_your_phoneNumber")}
-                    loading={isParentDataLoading}
-                  />
-
-                  <InputField
-                    type='email'
-                    name='email'
-                    label={t("user_form.email")}
-                    placeholder={t("user_form.enter_your_email")}
-                    loading={isParentDataLoading}
-                  />
-
-                  <InputField
-                    type='email'
-                    name='children'
-                    label={t("user_form.children")}
-                    placeholder={t("user_form.enter_your_children")}
-                    value={props.values?.children?.map(
-                      (item: IStudent) => `${item.fullName}`
-                    )}
-                    loading={isParentDataLoading}
-                    disabled={true}
-                  />
-                </div>
-                <SelectField
-                  name='status'
-                  disabled={true}
-                  label={t("user_form.status")}
-                  options={parent_status_options}
-                  placeholder={t("user_form.select_status")}
-                  value={props.values.status}
-                  loading={isParentDataLoading}
-                />
-
-                {props.touched.fullName ||
-                  props.touched.username ||
-                  props.touched.password ||
-                  props.touched.phoneNumber ||
-                  props.touched.gender ||
-                  props.touched.birthday ||
-                  props.touched.address ||
-                  props.touched.profilePhoto ||
-                  props.touched.email ||
-                  (error && <span className='error mx-auto'>{error}</span>)}
-
-                <div className='flex items-center gap-4 justify-end'>
-                  <Button
-                    onClick={() => handleCancel(props.resetForm)}
-                    size='sm'
-                    className={classNames("mt-2 px-10", {
-                      "button-error": !!error,
-                    })}
-                    disabled={loading || !formChanged}
-                  >
-                    {loading ? <LoadingSpinner /> : t("button.cancel")}
-                  </Button>
-
-                  <Button
-                    type='submit'
-                    size='sm'
-                    className={classNames("mt-2 px-10", {
-                      "button-error": !!error,
-                    })}
-                    disabled={loading || !formChanged}
-                  >
-                    {loading ? <LoadingSpinner /> : t("button.save")}
-                  </Button>
-                </div>
+              </div>
+            ))}
+            <div className='flex items-start gap-3 rounded-xl border bg-card p-4 shadow-sm sm:col-span-2'>
+              <span className='flex shrink-0 items-center justify-center rounded-lg bg-muted mt-0.5'>
+                <MapPin className='h-4 w-4 text-muted-foreground' />
+              </span>
+              <div className='min-w-0 flex-1'>
+                <p className='text-xs text-muted-foreground'>{t("user_form.address")}</p>
+                <p className='break-words text-sm font-medium [overflow-wrap:anywhere]'>
+                  {extendedValues.address || "—"}
+                </p>
               </div>
             </div>
-          </Form>
-        );
-      }}
-    </Formik>
+            <div className='flex items-start gap-3 rounded-xl border bg-card p-4 shadow-sm sm:col-span-2'>
+              <span className='flex shrink-0 items-center justify-center rounded-lg bg-muted mt-0.5'>
+                <BookOpen className='h-4 w-4 text-muted-foreground' />
+              </span>
+              <div className='min-w-0'>
+                <p className='text-xs text-muted-foreground'>{t("user_form.bio")}</p>
+                <p className='whitespace-pre-wrap text-sm font-medium'>
+                  {extendedValues.bio || "—"}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Read-only notice */}
+          <div className='mt-4 flex items-start gap-2 rounded-xl border bg-card p-4 shadow-sm text-sm text-foreground/80'>
+            <Info className='mt-0.5 h-4 w-4 shrink-0 text-foreground/60' />
+            <p className='text-foreground/90'>{t("parent_dashboard.profile_read_only_note")}</p>
+          </div>
+        </>
+      )}
+    </div>
   );
 };
 
-export default Parents;
+export default ParentProfile;

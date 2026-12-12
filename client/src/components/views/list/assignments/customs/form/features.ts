@@ -14,6 +14,8 @@ interface IInitialValues {
   lesson: string;
   startDate: string;
   dueDate: string;
+  totalMarks: number;
+  weight: number;
 }
 
 const initialAssignmentValues: IInitialValues = {
@@ -21,6 +23,8 @@ const initialAssignmentValues: IInitialValues = {
   lesson: "",
   startDate: "",
   dueDate: "",
+  totalMarks: 100,
+  weight: 100,
 };
 
 const useAssignmentFormFeatures = () => {
@@ -55,6 +59,8 @@ const useAssignmentFormFeatures = () => {
         lesson: assignmentData.lesson._id || "",
         startDate: assignmentData.startDate || "",
         dueDate: assignmentData.dueDate || "",
+        totalMarks: Number(assignmentData.totalMarks ?? 100),
+        weight: Number(assignmentData.weight ?? 100),
       });
     } else {
       setInitialValues(initialAssignmentValues);
@@ -69,7 +75,11 @@ const useAssignmentFormFeatures = () => {
     try {
       setState({ loading: true, error: null });
 
-      const payload = { ...values };
+      const payload = {
+        ...values,
+        totalMarks: Number(values.totalMarks),
+        weight: Number(values.weight),
+      };
 
       if (modalType === "assignment") {
         const mutation =

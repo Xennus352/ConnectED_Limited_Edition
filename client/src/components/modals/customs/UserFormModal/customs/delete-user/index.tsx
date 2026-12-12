@@ -61,7 +61,7 @@ const DeleteUser: React.FC = () => {
         </div>
       </PhotoProvider>
       <div className='text-center'>
-        <h4 className='text-[16px] font-bold capitalize'>
+        <h4 className='text-[17px] font-bold capitalize'>
           {data?.fullName}
         </h4>
         <span>@{data?.username}</span>

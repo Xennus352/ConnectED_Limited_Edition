@@ -36,6 +36,7 @@ import {
   DateText,
   MoneyText,
 } from "@/components/views/list/shared/fleet-badges";
+import { CURRENCY_PREFIX } from "@/constants/transport";
 import { useNavigate } from "react-router-dom";
 
 const useBusProfileQueries = (busId: string) => {
@@ -319,7 +320,7 @@ const BusProfileView: React.FC = () => {
               <DateText value={bus.registrationExpiresAt} />
             </LabeledValue>
             <LabeledValue label={t("bus_form.purchasePrice")}>
-              <MoneyText value={bus.purchasePrice} prefix='$ ' />
+              <MoneyText value={bus.purchasePrice} prefix={CURRENCY_PREFIX} />
             </LabeledValue>
             <LabeledValue label={t("bus_form.notes")}>
               {bus.notes}
@@ -342,7 +343,7 @@ const BusProfileView: React.FC = () => {
             {trips.length === 0 ? (
               <p className='text-sm text-muted-foreground'>{t("bus_form.no_trips")}</p>
             ) : (
-              <Table>
+              <Table className='min-w-[880px]'>
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t("data-table.columns.trips_status")}</TableHead>
@@ -369,7 +370,7 @@ const BusProfileView: React.FC = () => {
             <CardTitle className='text-base'>
               <span className='inline-flex items-center gap-2'>
                 <Wrench className='h-4 w-4 text-muted-foreground' />
-                {t("bus_form.recent_maintenance")} — ${maintenance
+                {t("bus_form.recent_maintenance")} — {CURRENCY_PREFIX}{maintenance
                   .reduce(
                     (sum: number, record: any) =>
                       sum + (Number(record.totalCost) || 0),
@@ -383,7 +384,7 @@ const BusProfileView: React.FC = () => {
             {maintenance.length === 0 ? (
               <p className='text-sm text-muted-foreground'>{t("bus_form.no_maintenance")}</p>
             ) : (
-              <Table>
+              <Table className='min-w-[880px]'>
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t("data-table.columns.maintenance_ticketNumber")}</TableHead>
@@ -398,7 +399,7 @@ const BusProfileView: React.FC = () => {
                       <TableCell className='font-medium'>{record.ticketNumber}</TableCell>
                       <TableCell><StatusBadge status={record.status} /></TableCell>
                       <TableCell><BlockingBadge blocking={record.blocksOperation} /></TableCell>
-                      <TableCell><MoneyText value={record.totalCost} prefix='$ ' /></TableCell>
+                      <TableCell><MoneyText value={record.totalCost} prefix={CURRENCY_PREFIX} /></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -414,7 +415,7 @@ const BusProfileView: React.FC = () => {
             <CardTitle className='text-base'>
               <span className='inline-flex items-center gap-2'>
                 <FuelIcon className='h-4 w-4 text-muted-foreground' />
-                {t("bus_form.fuel_history")} — ${fuelCost.toLocaleString()}
+                {t("bus_form.fuel_history")} — {CURRENCY_PREFIX}{fuelCost.toLocaleString()}
               </span>
             </CardTitle>
           </CardHeader>
@@ -422,7 +423,7 @@ const BusProfileView: React.FC = () => {
             {fuel.length === 0 ? (
               <p className='text-sm text-muted-foreground'>{t("bus_form.no_fuel")}</p>
             ) : (
-              <Table>
+              <Table className='min-w-[880px]'>
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t("data-table.columns.fuel_date")}</TableHead>
@@ -435,7 +436,7 @@ const BusProfileView: React.FC = () => {
                     <TableRow key={record._id}>
                       <TableCell><DateText value={record.date} /></TableCell>
                       <TableCell className='tabular-nums'>{record.liters} L</TableCell>
-                      <TableCell><MoneyText value={record.totalCost} prefix='$ ' /></TableCell>
+                      <TableCell><MoneyText value={record.totalCost} prefix={CURRENCY_PREFIX} /></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -457,7 +458,7 @@ const BusProfileView: React.FC = () => {
             {incidents.length === 0 ? (
               <p className='text-sm text-muted-foreground'>{t("bus_form.no_incidents")}</p>
             ) : (
-              <Table>
+              <Table className='min-w-[880px]'>
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t("data-table.columns.incidents_type")}</TableHead>

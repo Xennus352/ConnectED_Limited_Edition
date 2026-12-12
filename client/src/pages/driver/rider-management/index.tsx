@@ -373,7 +373,7 @@ const RiderManagementPage: React.FC = () => {
                               className='h-6 w-6 rounded-full object-cover'
                             />
                           ) : (
-                            <div className='flex h-6 w-6 items-center justify-center rounded-full bg-primary/20 text-[10px] font-bold text-primary'>
+                            <div className='flex h-6 w-6 items-center justify-center rounded-full bg-primary/20 text-[12px] font-bold text-primary'>
                               {getInitials(rider.fullName)}
                             </div>
                           )}
@@ -381,7 +381,7 @@ const RiderManagementPage: React.FC = () => {
                             <span className='block truncate font-medium'>
                               {rider.fullName}
                             </span>
-                            <span className='block text-[11px] text-muted-foreground'>
+                            <span className='block text-[13px] text-muted-foreground'>
                               {stopName(rider.pickupStopId)} →{" "}
                               {stopName(rider.dropoffStopId)}
                             </span>

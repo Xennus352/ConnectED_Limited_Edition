@@ -4,7 +4,7 @@ import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom"
 import AuthPage from "@/pages/auth";
 import RequireAuth from "./require-auth";
 import PrivateRoute from "./private-route";
-import DashboardLayout from "@/layouts/dashboard-layout";
+import GlassDashboardLayout from "@/layouts/glass-dashboard-layout";
 
 // list
 const AdminsPage = lazy(() => import("@/pages/list/admins"));
@@ -24,6 +24,8 @@ const ClassesPage = lazy(() => import("@/pages/list/classes"));
 const RoomsPage = lazy(() => import("@/pages/list/rooms"));
 
 const LessonsPage = lazy(() => import("@/pages/list/lessons"));
+const TimetablesPage = lazy(() => import("@/pages/list/timetables"));
+const MyTimetablePage = lazy(() => import("@/pages/my-timetable"));
 
 const ExamsPage = lazy(() => import("@/pages/list/exams"));
 
@@ -31,36 +33,25 @@ const SubjectsPage = lazy(() => import("@/pages/list/subjects"));
 
 const AssignmentsPage = lazy(() => import("@/pages/list/assignments"));
 
-const ResultsPage = lazy(() => import("@/pages/list/results"));
-
 const AttendancesPage = lazy(() => import("@/pages/list/attendances"));
 const AddAttendancePage = lazy(() => import("@/pages/list/attendances/class"));
-
-const AnnouncementsPage = lazy(() => import("@/pages/list/announcements"));
-const AnnouncementDetailsPage = lazy(
-  () => import("@/pages/list/announcements/details")
-);
 
 const EventsPage = lazy(() => import("@/pages/list/events"));
 const EventDetailsPage = lazy(() => import("@/pages/list/events/details"));
 
 const MessagesPage = lazy(() => import("@/pages/list/messages"))
+const AiAssistantPage = lazy(() => import("@/pages/ai"))
 const BannedUsersPage = lazy(() => import("@/pages/list/banned"))
 const BusesPage = lazy(() => import("@/pages/list/buses"))
 const BusProfilePage = lazy(() => import("@/pages/list/buses/profile"))
-const TripsPage = lazy(() => import("@/pages/list/trips"))
 const MaintenancePage = lazy(() => import("@/pages/list/maintenance"))
 const FuelPage = lazy(() => import("@/pages/list/fuel"))
-const IncidentsPage = lazy(() => import("@/pages/list/incidents"))
-const ReportsPage = lazy(() => import("@/pages/transport/reports"))
-const DriverBoardingPage = lazy(() => import("@/pages/driver/boarding"))
 const RoutesPage = lazy(() => import("@/pages/list/routes"))
 const DriversPage = lazy(() => import("@/pages/list/drivers"))
 const DriverProfilePage = lazy(() => import("@/pages/list/drivers/profile"))
 const FleetPage = lazy(() => import("@/pages/list/fleet"))
 const DriverBusPage = lazy(() => import("@/pages/driver/bus"))
 const DriverLocationPage = lazy(() => import("@/pages/driver/location"))
-const DriverTripsPage = lazy(() => import("@/pages/driver/trips"))
 const DriverDashboardPage = lazy(() => import("@/pages/driver/dashboard"))
 const DriverMapPage = lazy(() => import("@/pages/driver/map"))
 const DriverRoutePage = lazy(() => import("@/pages/driver/route"))
@@ -69,13 +60,13 @@ const DriverAlertsPage = lazy(() => import("@/pages/driver/alerts"))
 const DriverProfilePageView = lazy(() => import("@/pages/driver/profile"))
 const ParentBusTrackingPage = lazy(() => import("@/pages/parent/bus-tracking"))
 const StudentTransportPage = lazy(() => import("@/pages/student/transport"))
-const StudentTimetablePage = lazy(() => import("@/pages/student/timetable"))
 
 const ProfilePage = lazy(() => import("@/pages/profile"));
 const NotFoundPage = lazy(() => import("@/pages/not-found"));
 const ErrorsPage = lazy(() => import("@/pages/errors"));
 const LogoutPage = lazy(() => import("@/pages/logout"));
 const SettingsPage = lazy(() => import("@/pages/settings"));
+const BlockedUsersPage = lazy(() => import("@/pages/blocked-users"));
 
 const AppRouter: React.FC = () => {
   const router = createBrowserRouter([
@@ -93,7 +84,7 @@ const AppRouter: React.FC = () => {
               "driver",
             ]}
           >
-            <DashboardLayout />
+            <GlassDashboardLayout />
           </PrivateRoute>
         </RequireAuth>
       ),
@@ -209,6 +200,22 @@ const AppRouter: React.FC = () => {
           ),
         },
         {
+          path: "/list/timetables",
+          element: (
+            <PrivateRoute allowedRoles={["admin", "super-admin"]}>
+              <TimetablesPage />
+            </PrivateRoute>
+          ),
+        },
+        {
+          path: "/my-timetable",
+          element: (
+            <PrivateRoute allowedRoles={["teacher", "student", "parent"]}>
+              <MyTimetablePage />
+            </PrivateRoute>
+          ),
+        },
+        {
           path: "/list/exams",
           element: (
             <PrivateRoute
@@ -237,22 +244,6 @@ const AppRouter: React.FC = () => {
               ]}
             >
               <AssignmentsPage />
-            </PrivateRoute>
-          ),
-        },
-        {
-          path: "/list/results",
-          element: (
-            <PrivateRoute
-              allowedRoles={[
-                "admin",
-                "super-admin",
-                "teacher",
-                "student",
-                "parent",
-              ]}
-            >
-              <ResultsPage />
             </PrivateRoute>
           ),
         },
@@ -324,39 +315,11 @@ const AppRouter: React.FC = () => {
         },
         {
           path: "/list/announcements",
-          element: (
-            <PrivateRoute
-              allowedRoles={[
-                "admin",
-                "super-admin",
-                "teacher",
-                "student",
-                "parent",
-                "driver",
-              ]}
-            >
-              <AnnouncementsPage />
-            </PrivateRoute>
-          ),
-          children: [
-            {
-              path: ":announcementId",
-              element: (
-                <PrivateRoute
-                  allowedRoles={[
-                    "admin",
-                    "super-admin",
-                    "teacher",
-                    "student",
-                    "parent",
-                    "driver",
-                  ]}
-                >
-                  <AnnouncementDetailsPage />
-                </PrivateRoute>
-              ),
-            },
-          ],
+          element: <Navigate to="/" replace />,
+        },
+        {
+          path: "/list/announcements/:announcementId",
+          element: <Navigate to="/" replace />,
         },
 
         {
@@ -376,12 +339,45 @@ const AppRouter: React.FC = () => {
             </PrivateRoute>
           ),
         },
+        {
+          path: "/ai",
+          element: (
+            <PrivateRoute allowedRoles={["admin", "super-admin", "teacher", "student", "parent", "driver"]}>
+              <AiAssistantPage />
+            </PrivateRoute>
+          ),
+        },
 
         {
           path: "/list/banned",
           element: (
             <PrivateRoute allowedRoles={["admin", "super-admin"]}>
               <BannedUsersPage />
+            </PrivateRoute>
+          ),
+        },
+        {
+          path: "/list/suspended",
+          element: (
+            <PrivateRoute allowedRoles={["admin", "super-admin"]}>
+              <BannedUsersPage />
+            </PrivateRoute>
+          ),
+        },
+        {
+          path: "/blocked-users",
+          element: (
+            <PrivateRoute
+              allowedRoles={[
+                "super-admin",
+                "admin",
+                "teacher",
+                "student",
+                "parent",
+                "driver",
+              ]}
+            >
+              <BlockedUsersPage />
             </PrivateRoute>
           ),
         },
@@ -406,11 +402,7 @@ const AppRouter: React.FC = () => {
         },
         {
           path: "/list/trips",
-          element: (
-            <PrivateRoute allowedRoles={["admin", "super-admin"]}>
-              <TripsPage />
-            </PrivateRoute>
-          ),
+          element: <Navigate to="/list/fleet" replace />,
         },
         {
           path: "/list/maintenance",
@@ -430,29 +422,12 @@ const AppRouter: React.FC = () => {
         },
         {
           path: "/list/incidents",
-          element: (
-            <PrivateRoute allowedRoles={["admin", "super-admin"]}>
-              <IncidentsPage />
-            </PrivateRoute>
-          ),
+          element: <Navigate to="/list/fleet" replace />,
         },
         {
           path: "/transport/reports",
-          element: (
-            <PrivateRoute allowedRoles={["admin", "super-admin"]}>
-              <ReportsPage />
-            </PrivateRoute>
-          ),
+          element: <Navigate to="/list/fleet" replace />,
         },
-        {
-          path: "/driver/boarding",
-          element: (
-            <PrivateRoute allowedRoles={["driver"]}>
-              <DriverBoardingPage />
-            </PrivateRoute>
-          ),
-        },
-
         {
           path: "/list/routes",
           element: (
@@ -505,11 +480,7 @@ const AppRouter: React.FC = () => {
         },
         {
           path: "/driver/trips",
-          element: (
-            <PrivateRoute allowedRoles={["driver"]}>
-              <DriverTripsPage />
-            </PrivateRoute>
-          ),
+          element: <Navigate to="/driver/dashboard" replace />,
         },
         {
           path: "/driver",
@@ -582,15 +553,6 @@ const AppRouter: React.FC = () => {
             </PrivateRoute>
           ),
         },
-        {
-          path: "/student/timetable",
-          element: (
-            <PrivateRoute allowedRoles={["student"]}>
-              <StudentTimetablePage />
-            </PrivateRoute>
-          ),
-        },
-
         {
           path: "/profile",
           element: (

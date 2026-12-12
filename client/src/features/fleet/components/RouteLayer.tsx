@@ -162,9 +162,9 @@ const RouteLayer: React.FC<RouteLayerProps> = ({ selectedBusId }) => {
             <Popup maxWidth={260} minWidth={200}>
               <div className='space-y-1.5'>
                 <p className='text-sm font-semibold leading-tight'>{stop.name}</p>
-                <p className='text-[11px] text-muted-foreground'>{stop.routeName}</p>
+                <p className='text-[13px] text-muted-foreground'>{stop.routeName}</p>
 
-                <div className='flex flex-wrap items-center gap-1.5 text-[11px]'>
+                <div className='flex flex-wrap items-center gap-1.5 text-[13px]'>
                   <span className='rounded bg-muted px-1.5 py-0.5 font-medium'>
                     #{stop.sequence}
                   </span>
@@ -176,7 +176,7 @@ const RouteLayer: React.FC<RouteLayerProps> = ({ selectedBusId }) => {
                 </div>
 
                 {showNames ? (
-                  <ul className='space-y-0.5 border-t pt-1.5 text-[11px] text-muted-foreground'>
+                  <ul className='space-y-0.5 border-t pt-1.5 text-[13px] text-muted-foreground'>
                     <li className='font-medium text-foreground'>
                       {t("fleet.stop.riders", { count: stop.riders.length })}
                     </li>
@@ -185,7 +185,7 @@ const RouteLayer: React.FC<RouteLayerProps> = ({ selectedBusId }) => {
                     ))}
                   </ul>
                 ) : typeof stop.riderCount === "number" ? (
-                  <p className='border-t pt-1.5 text-[11px] text-muted-foreground'>
+                  <p className='border-t pt-1.5 text-[13px] text-muted-foreground'>
                     {t("fleet.stop.riders", { count: stop.riderCount })}
                   </p>
                 ) : null}

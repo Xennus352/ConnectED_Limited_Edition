@@ -161,7 +161,7 @@ export const startTripForDriver = async (
 
   const bus = await prisma.bus.update({
     where: { id: trip.busId },
-    data: { status: "RUNNING", lastLocationAt: now },
+    data: { status: "RUNNING" },
   });
 
   emitBusStatus({

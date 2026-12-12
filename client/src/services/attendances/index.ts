@@ -36,6 +36,10 @@ export const useAttendancesService = () => {
     return searchParams.get("lesson") || "all";
   }, [searchParams]);
 
+  const getSubject = useCallback(() => {
+    return searchParams.get("subject") || "all";
+  }, [searchParams]);
+
   const getStartDate = useCallback(() => {
     return searchParams.get("startDate") || "";
   }, [searchParams]);
@@ -59,6 +63,7 @@ export const useAttendancesService = () => {
     page: number;
     search?: string;
     class?: string;
+    subject?: string;
     lesson?: string;
     startDate?: string;
     dueDate?: string;
@@ -76,6 +81,11 @@ export const useAttendancesService = () => {
   const className = getClass();
   if (className) {
     params.class = className;
+  }
+
+  const subjectName = getSubject();
+  if (subjectName) {
+    params.subject = subjectName;
   }
 
   const lesson = getLesson();

@@ -56,7 +56,7 @@ const SubjectInfo: React.FC<SubjectInfoProps> = ({ row, accessorKey }) => {
         </div>
       </PhotoProvider>
       <div>
-        <h4 className='text-[16px] font-bold capitalize' onClick={handleClick}>{t(`subjects.${subject.name}`, subject.name)}</h4>
+        <h4 className='text-[17px] font-bold capitalize' onClick={handleClick}>{t(`subjects.${subject.name}`, subject.name)}</h4>
       </div>
     </div>
   );

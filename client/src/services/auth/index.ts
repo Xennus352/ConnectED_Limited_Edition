@@ -1,7 +1,7 @@
 import axios from "axios";
 
-export const signInService = async (values: {
-  username: string;
+export const login = async (values: {
+  email: string;
   password: string;
   rememberMe: boolean;
 }) => {
@@ -12,3 +12,5 @@ export const signInService = async (values: {
 
   return response.data;
 };
+
+export const signInService = login;

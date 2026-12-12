@@ -45,7 +45,7 @@ const AddBtn: React.FC<{ loading?: boolean }> = ({ loading }) => {
                     key={item._id}
                     className='hover:text-primary hover:underline'
                   >
-                    <Link to={`/list/attendances/`}>
+                    <Link to={`/list/attendances/class/${item._id}`}>
                       {item.name} {t("data-table.columns.class")}
                     </Link>
                   </li>

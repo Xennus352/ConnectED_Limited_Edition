@@ -36,7 +36,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
         {icon}
       </span>
       <div className='min-w-0'>
-        <div className='truncate text-[11px] font-medium uppercase tracking-wide text-muted-foreground'>
+        <div className='truncate text-[13px] font-medium uppercase tracking-wide text-muted-foreground'>
           {label}
         </div>
         <div className='text-lg font-bold leading-tight tabular-nums'>{value}</div>

@@ -35,6 +35,14 @@ export const useAssignmentService = () => {
     return searchParams.get("lesson") || "all";
   }, [searchParams]);
 
+  const getClass = useCallback(() => {
+    return searchParams.get("class") || "all";
+  }, [searchParams]);
+
+  const getSubject = useCallback(() => {
+    return searchParams.get("subject") || "all";
+  }, [searchParams]);
+
   const getStartDate = useCallback(() => {
     return searchParams.get("startDate") || "";
   }, [searchParams]);
@@ -58,6 +66,8 @@ export const useAssignmentService = () => {
     page?: number;
     search?: string;
     lesson?: string;
+    class?: string;
+    subject?: string;
     startDate?: string;
     dueDate?: string;
     childId?: string;
@@ -74,6 +84,16 @@ export const useAssignmentService = () => {
   const lesson = getLesson();
   if (lesson) {
     params.lesson = lesson;
+  }
+
+  const className = getClass();
+  if (className && className !== "all") {
+    params.class = className;
+  }
+
+  const subjectName = getSubject();
+  if (subjectName && subjectName !== "all") {
+    params.subject = subjectName;
   }
 
   const startDate = getStartDate();

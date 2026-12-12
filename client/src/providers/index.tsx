@@ -11,12 +11,12 @@ import { store } from "@/store";
 import { authStore } from "@/configs/auth";
 import { Toaster } from "@/components/ui/toaster";
 import ThemeProvider from "@/components/constants/theme/provider";
+import { DynamicIslandProvider } from "@/components/ui/notifications";
 
 interface PropsI {
   children: React.ReactNode;
 }
 
-// Create a client
 const queryClient = new QueryClient();
 
 const AppProviders: React.FC<PropsI> = ({ children }) => {
@@ -31,7 +31,9 @@ const AppProviders: React.FC<PropsI> = ({ children }) => {
       <QueryClientProvider client={queryClient}>
         <Provider store={store}>
           <ThemeProvider>
-            <SocketProvider>{children}</SocketProvider> 
+            <DynamicIslandProvider position="top">
+              <SocketProvider>{children}</SocketProvider>
+            </DynamicIslandProvider>
             <Toaster />
             <ReactQueryDevtools />
           </ThemeProvider>

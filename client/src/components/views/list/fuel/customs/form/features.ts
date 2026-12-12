@@ -11,6 +11,7 @@ export interface IFuelFormValues {
   busId: string;
   driverId: string;
   date: string;
+  fuelGrade: string;
   liters: string;
   pricePerLiter: string;
   totalCost: string;
@@ -22,6 +23,7 @@ const emptyFuel: IFuelFormValues = {
   busId: "",
   driverId: "",
   date: new Date().toISOString().slice(0, 10),
+  fuelGrade: "",
   liters: "",
   pricePerLiter: "",
   totalCost: "",
@@ -54,6 +56,7 @@ const useFuelFormFeatures = () => {
       busId: row.busId || (row.bus?._id as string) || "",
       driverId: row.driverId || (row.driver?._id as string) || "",
       date: dateStr(row.date),
+      fuelGrade: row.fuelGrade || "",
       liters: numStr(row.liters),
       pricePerLiter: numStr(row.pricePerLiter),
       totalCost: numStr(row.totalCost),
@@ -81,6 +84,7 @@ const useFuelFormFeatures = () => {
         busId: values.busId,
         driverId: values.driverId,
         date: values.date,
+        fuelGrade: values.fuelGrade || undefined,
         liters: nullableNumber(values.liters),
         pricePerLiter: nullableNumber(values.pricePerLiter),
         totalCost: nullableNumber(values.totalCost),

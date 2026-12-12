@@ -5,6 +5,11 @@ const read = (key: string, fallback = ""): string => {
   return value === undefined || value === "" ? fallback : value;
 };
 
+const boundedInteger = (key: string, fallback: number, min: number, max: number): number => {
+  const value = Number(read(key, String(fallback)));
+  return Number.isSafeInteger(value) ? Math.min(max, Math.max(min, value)) : fallback;
+};
+
 export const config = {
   name: "ConnectED",
   port: Number(read("PORT", "8000")),
@@ -16,6 +21,11 @@ export const config = {
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean),
+  groqApiKey: read("GROQ_API_KEY"),
+  groqModel: read("GROQ_MODEL", "openai/gpt-oss-120b"),
+  aiRequestsPerMinute: boundedInteger("AI_REQUESTS_PER_MINUTE", 10, 1, 1000),
+  aiMaxInputChars: boundedInteger("AI_MAX_INPUT_CHARS", 4000, 500, 8000),
+  aiMaxOutputTokens: boundedInteger("AI_MAX_OUTPUT_TOKENS", 1200, 256, 8192),
 
   /**
    * Freshness thresholds (seconds) for a bus' `lastLocationAt`, mirrored to
@@ -27,14 +37,8 @@ export const config = {
   locationDelayedSeconds: Number(read("DELAYED_LOCATION_SECONDS", "60")),
   locationStaleSeconds: Number(read("STALE_LOCATION_SECONDS", "300")),
 
-  /**
-   * Demo-only GPS simulator. With no phones actually driving, the live map
-   * would be empty a few seconds after seeding — this moves every RUNNING
-   * bus along its route and keeps connected vehicles' fixes fresh, so the
-   * fleet page is populated and moving out of the box. Disable with
-   * FLEET_SIMULATION_ENABLED=false.
-   */
-  fleetSimulationEnabled: read("FLEET_SIMULATION_ENABLED", "true") !== "false",
+  /** Demo GPS requires explicit opt-in; real phone fixes are the default. */
+  fleetSimulationEnabled: read("FLEET_SIMULATION_ENABLED", "false") === "true",
   fleetSimulationTickSeconds: Number(read("FLEET_SIMULATION_TICK_SECONDS", "4")),
 
   /**
@@ -56,4 +60,9 @@ export const config = {
   mapDefaultZoom: Number(read("MAP_DEFAULT_ZOOM", "13")),
 };
 
+if (process.env.NODE_ENV === "production") {
+  if (config.jwtSecret.length < 32 || /change_this|placeholder|local-dev-secret|replace_with/i.test(config.jwtSecret)) throw new Error("A strong JWT_SECRET is required");
+  if (!config.clientOrigins.length) throw new Error("CLIENT_ORIGINS is required");
+  if (config.fleetSimulationEnabled) throw new Error("Fleet simulation must be disabled in production");
+}
 export default config;

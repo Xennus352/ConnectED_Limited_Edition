@@ -115,7 +115,7 @@ const SidebarSearch: React.FC<SidebarSearchProps> = ({
     />
     <kbd
       aria-hidden='true'
-      className='pointer-events-none absolute right-2.5 rounded border border-sidebar-border bg-sidebar-accent px-2 py-1 text-[10px] font-medium leading-none text-sidebar-foreground/60'
+      className='pointer-events-none absolute right-2.5 rounded border border-sidebar-border bg-sidebar-accent px-2 py-1 text-[12px] font-medium leading-none text-sidebar-foreground/60'
     >
       ⌘K
     </kbd>

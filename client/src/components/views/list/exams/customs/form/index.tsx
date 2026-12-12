@@ -71,6 +71,23 @@ const ExamForm: React.FC = () => {
               loading={isExamDataLoading && actionType === "edit"}
             />
 
+            <div className='grid grid-cols-2 gap-4'>
+              <InputField
+                type='number'
+                name='totalMarks'
+                label={t("exam_form.total_marks")}
+                placeholder={t("exam_form.total_marks")}
+                loading={isExamDataLoading && actionType === "edit"}
+              />
+              <InputField
+                type='number'
+                name='weight'
+                label={t("exam_form.weight")}
+                placeholder={t("exam_form.weight")}
+                loading={isExamDataLoading && actionType === "edit"}
+              />
+            </div>
+
             {props.touched.name ||
               (error && <span className='error mx-auto'>{error}</span>)}
 

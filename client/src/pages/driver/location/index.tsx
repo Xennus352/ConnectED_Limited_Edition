@@ -69,7 +69,7 @@ const DriverLocationPage: React.FC = () => {
       (position) => {
         setLatitude(String(position.coords.latitude.toFixed(6)));
         setLongitude(String(position.coords.longitude.toFixed(6)));
-        setSpeed(position.coords.speed ? String(position.coords.speed) : "");
+        setSpeed(position.coords.speed ? String(position.coords.speed * 3.6) : "");
         setHeading(position.coords.heading ? String(position.coords.heading) : "");
         toast({ title: t("driver_location.gps_located") });
       },
@@ -84,7 +84,7 @@ const DriverLocationPage: React.FC = () => {
     if (!busId) return;
     const lat = Number(latitude);
     const lng = Number(longitude);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+    if (!latitude.trim() || !longitude.trim() || !Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
       toast({ variant: "destructive", title: t("driver_location.invalid_coords") });
       return;
     }

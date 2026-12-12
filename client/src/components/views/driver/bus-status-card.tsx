@@ -62,7 +62,7 @@ export const BusStatusCard: React.FC<BusStatusCardProps> = ({
             {occupancy} <span className='text-muted-foreground'>/ {capacity}</span>
           </span>
           {capacity > 0 ? (
-            <span className='ml-1 text-[11px] text-muted-foreground'>({occupancyPct}%)</span>
+            <span className='ml-1 text-[13px] text-muted-foreground'>({occupancyPct}%)</span>
           ) : null}
         </Cell>
         <Cell icon={<span className='text-xs font-bold'>🗺</span>} label={t("driver_common.trip")}>
@@ -87,7 +87,7 @@ const Cell: React.FC<{
   children: React.ReactNode;
 }> = ({ icon, label, children }) => (
   <div className='flex flex-col gap-1 bg-card px-4 py-3'>
-    <div className='flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground'>
+    <div className='flex items-center gap-1.5 text-[13px] font-medium uppercase tracking-wide text-muted-foreground'>
       {icon}
       {label}
     </div>

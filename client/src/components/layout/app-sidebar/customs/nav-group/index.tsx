@@ -91,7 +91,7 @@ const NavGroup: React.FC<NavGroupProps> = ({
         aria-controls={contentId}
         onClick={() => (collapsed ? setOpen(true) : toggle())}
         className={classNames(
-          "min-h-[38px] w-full gap-2.5 rounded-md px-2.5 py-1.5 text-sm font-semibold text-sidebar-foreground",
+          "min-h-[44px] w-full gap-3 rounded-lg px-3 py-2 text-base font-semibold text-sidebar-foreground",
           "transition-colors duration-150 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
           "focus-visible:ring-2 focus-visible:ring-sidebar-ring/50",
           "justify-start [&>svg]:size-[18px] [&>svg]:shrink-0",

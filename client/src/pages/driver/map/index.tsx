@@ -20,18 +20,14 @@ import { MapPageSkeleton } from "@/components/views/driver/skeletons";
 import { IncidentReportDialog } from "@/components/views/driver/incident-report";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useToast } from "@/hooks/use-toast";
 import { useDriverSettings } from "@/hooks/useDriverSettings";
-import { useFleetService } from "@/services/fleet";
 import FleetMap from "@/features/fleet/components/FleetMap";
 import { formatAge, ageOf } from "@/features/fleet/freshness";
 
 const DriverMapPage: React.FC = () => {
   const { t } = useTranslation();
-  const { toast } = useToast();
   const isMobile = useIsMobile();
   const { settings, update } = useDriverSettings();
-  const { sendLocation } = useFleetService();
 
   const workspace = useDriverWorkspace();
   const bus = workspace.assigned;
@@ -50,53 +46,6 @@ const DriverMapPage: React.FC = () => {
     [bus?.id, focusNonce]
   );
   const following = settings.followMeOnMap && Boolean(bus?.id);
-
-  // Optional live GPS broadcast (browser watchPosition → server endpoint).
-  const broadcastRef = React.useRef<number | null>(null);
-  const lastSentRef = React.useRef(0);
-
-  const stopBroadcast = React.useCallback(() => {
-    if (broadcastRef.current !== null) {
-      navigator.geolocation.clearWatch(broadcastRef.current);
-      broadcastRef.current = null;
-    }
-  }, []);
-
-  const startBroadcast = React.useCallback(() => {
-    if (!navigator.geolocation || !bus?.id) {
-      toast({ variant: "destructive", title: t("driver_location.gps_unavailable") });
-      update({ autoBroadcast: false });
-      return;
-    }
-    broadcastRef.current = navigator.geolocation.watchPosition(
-      async (position) => {
-        // Send at most one fix every 5 seconds to keep the API light.
-        if (Date.now() - lastSentRef.current < 5000) return;
-        lastSentRef.current = Date.now();
-        try {
-          await sendLocation(bus.id, {
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
-            speed: position.coords.speed ?? undefined,
-            heading: position.coords.heading ?? undefined,
-          });
-        } catch {
-          toast({ variant: "destructive", title: t("transport_form.action_failed") });
-        }
-      },
-      () => {
-        toast({ variant: "destructive", title: t("driver_location.gps_error") });
-        update({ autoBroadcast: false });
-      },
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
-    );
-  }, [bus?.id, sendLocation, toast, t, update]);
-
-  React.useEffect(() => {
-    if (settings.autoBroadcast) startBroadcast();
-    else stopBroadcast();
-    return stopBroadcast;
-  }, [settings.autoBroadcast, startBroadcast, stopBroadcast]);
 
   const gpsStatus = bus ? workspace.freshness : "OFFLINE";
 
@@ -129,7 +78,7 @@ const DriverMapPage: React.FC = () => {
         </div>
         <div className='text-right'>
           <div className='text-lg font-bold tabular-nums'>{Math.round(bus.speed)}</div>
-          <div className='text-[11px] uppercase tracking-wide text-muted-foreground'>km/h</div>
+          <div className='text-[13px] uppercase tracking-wide text-muted-foreground'>km/h</div>
         </div>
       </div>
 
@@ -269,7 +218,7 @@ const DriverMapPage: React.FC = () => {
               className='h-full'
             />
             {settings.autoBroadcast ? (
-              <span className='absolute left-3 top-3 z-[1001] inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white shadow'>
+              <span className='absolute left-3 top-3 z-[1001] inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-1 text-[13px] font-semibold uppercase tracking-wide text-white shadow'>
                 <span className='h-1.5 w-1.5 rounded-full bg-white driver-pulse-live' />
                 {t("driver_map.broadcasting")}
               </span>
@@ -323,7 +272,7 @@ const MiniBox: React.FC<{ label: string; value: string; icon: React.ReactNode }>
   icon,
 }) => (
   <div className='rounded-xl border bg-muted/40 px-3 py-2'>
-    <div className='flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground'>
+    <div className='flex items-center gap-1 text-[13px] font-medium uppercase tracking-wide text-muted-foreground'>
       {icon}
       {label}
     </div>

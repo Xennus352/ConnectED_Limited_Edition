@@ -50,7 +50,7 @@ const DriverProfilePage: React.FC = () => {
               <div className='flex-1 pb-0.5'>
                 <div className='flex flex-wrap items-center gap-2'>
                   <h2 className='text-xl font-bold leading-tight'>{user?.fullName}</h2>
-                  <span className='inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-primary'>
+                  <span className='inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[13px] font-semibold uppercase tracking-wide text-primary'>
                     <BadgeCheck className='h-3.5 w-3.5' />
                     {t("driver_profile.driver_role")}
                   </span>

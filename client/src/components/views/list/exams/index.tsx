@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 
 import { Section } from "@/components/layout";
+import { AcademicModuleFrame } from "@/components/views/academic";
 import { DataTable, useColumns } from "./customs";
 import { useExamService } from "@/services/exams";
 import useAuthUser from "react-auth-kit/hooks/useAuthUser";
@@ -13,7 +14,7 @@ import ParentChildFilter, { ParentInfiniteSentinel, useParentInfiniteScroll } fr
 
 const displayDate = (value: string) => new Intl.DateTimeFormat(undefined, { month: "long", day: "numeric", year: "numeric" }).format(new Date(value));
 
-const ExamsPageView: React.FC = () => {
+const ExamsWorkspace: React.FC = () => {
   const { t } = useTranslation();
   const { columns } = useColumns();
   const { getAllExams } = useExamService();
@@ -33,5 +34,11 @@ const ExamsPageView: React.FC = () => {
     </Section>
   );
 };
+
+const ExamsPageView: React.FC = () => (
+  <AcademicModuleFrame module='exams'>
+    <ExamsWorkspace />
+  </AcademicModuleFrame>
+);
 
 export default ExamsPageView;

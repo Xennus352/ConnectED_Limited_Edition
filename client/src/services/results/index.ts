@@ -6,6 +6,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import useAxiosInstance from "@/api";
 import { useToast } from "@/hooks/use-toast";
 import useQueryHandler from "@/hooks/useQueryHandler";
+import type { TResultStatus } from "@/interfaces/result";
 
 export const useResultService = () => {
   const param = useParams();
@@ -35,6 +36,14 @@ export const useResultService = () => {
     return searchParams.get("type") || "all";
   }, [searchParams]);
 
+  const getStatus = useCallback(() => {
+    return searchParams.get("status") || "";
+  }, [searchParams]);
+
+  const getSubject = useCallback(() => {
+    return searchParams.get("subject") || "all";
+  }, [searchParams]);
+
   const getClass = useCallback(() => {
     return searchParams.get("class") || "all";
   }, [searchParams]);
@@ -62,6 +71,8 @@ export const useResultService = () => {
     page?: number;
     search?: string;
     class?: string;
+    subject?: string;
+    status?: string;
     startDate?: string;
     dueDate?: string;
     type?: string;
@@ -79,6 +90,16 @@ export const useResultService = () => {
   const classId = getClass();
   if (classId) {
     params.class = classId;
+  }
+
+  const subjectId = getSubject();
+  if (subjectId) {
+    params.subject = subjectId;
+  }
+
+  const status = getStatus();
+  if (status) {
+    params.status = status;
   }
 
   const type = getType();
@@ -202,11 +223,117 @@ export const useResultService = () => {
     },
   });
 
+  const bulkUpsertResults = useMutation({
+    mutationFn: async (body: object) => {
+      const response = await $axios.post("/results/bulk", body);
+      return response?.data;
+    },
+    onSuccess: (data: any) => {
+      const applied = data?.meta?.total ?? 0;
+      const skipped = data?.meta?.skipped ?? 0;
+      toast({
+        title: t("result_form.bulk_saved", { count: applied }),
+        description: skipped
+          ? t("result_form.bulk_skipped", { count: skipped })
+          : undefined,
+      });
+      queryClient.invalidateQueries({ queryKey: ["results"] });
+      queryClient.invalidateQueries({ queryKey: ["result-report-sheet"] });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title:
+          error?.response?.data?.message ||
+          t("result_form.failed_to_save_bulk"),
+      });
+    },
+  });
+
   return {
     getAllResults,
     getResultById,
     createResult,
     updateResult,
     deleteResult,
+    bulkUpsertResults,
   };
+};
+
+/**
+ * Publish/unpublish a single result.
+ *
+ * Deliberately its own hook: the table renders one action menu per row, so
+ * calling `useResultService()` here would mount the whole results-list query
+ * (and every mutation) once per row. That many observers on one query makes
+ * React Query's `useSyncExternalStore` churn and re-render the table in a loop.
+ * A mutation subscribes to nothing, so rows stay cheap.
+ */
+export const useUpdateResultStatus = () => {
+  const { toast } = useToast();
+  const { t } = useTranslation();
+  const $axios = useAxiosInstance();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: TResultStatus }) => {
+      const response = await $axios.put(`/results/${id}`, { status });
+      return response?.data?.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["results"] });
+      queryClient.invalidateQueries({ queryKey: ["result-report-sheet"] });
+      toast({ title: t("result_form.result_updated_successfully") });
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title:
+          error?.response?.data?.message ||
+          t("result_form.failed_to_update_result"),
+      });
+    },
+  });
+};
+
+/**
+ * Fetches a class mark sheet. Kept as its own hook so React Query is called
+ * at the top level of a component (the search params decide the key).
+ */
+export const useResultReportSheet = ({
+  classId,
+  examId,
+  assignmentId,
+  status,
+}: {
+  classId: string;
+  examId?: string;
+  assignmentId?: string;
+  status?: string;
+}) => {
+  const { t } = useTranslation();
+  const $axios = useAxiosInstance();
+  const { toast } = useToast();
+
+  return useQueryHandler({
+    queryKey: ["result-report-sheet", classId, examId, assignmentId, status],
+    queryFn: async () => {
+      const response = await $axios.get("/results/report-sheet", {
+        params: {
+          classId,
+          ...(examId ? { examId } : {}),
+          ...(assignmentId ? { assignmentId } : {}),
+          ...(status ? { status } : {}),
+        },
+      });
+      return response?.data?.data;
+    },
+    enabled: Boolean(classId),
+    onError: () => {
+      toast({
+        variant: "destructive",
+        title: t("result_form.failed_to_fetch_report"),
+      });
+    },
+  });
 };

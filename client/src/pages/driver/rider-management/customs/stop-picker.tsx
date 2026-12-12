@@ -129,7 +129,7 @@ const StopPicker: React.FC<StopPickerProps & { accent?: "pickup" | "dropoff" }> 
                   <MapPin className='h-4 w-4 shrink-0 text-muted-foreground' />
                   <span className='min-w-0 flex-1 truncate'>{stop.name}</span>
                   {Number.isFinite(stop.latitude) && Number.isFinite(stop.longitude) ? (
-                    <span className='shrink-0 font-mono text-[10px] text-muted-foreground'>
+                    <span className='shrink-0 font-mono text-[12px] text-muted-foreground'>
                       {stop.latitude.toFixed(4)}, {stop.longitude.toFixed(4)}
                     </span>
                   ) : null}

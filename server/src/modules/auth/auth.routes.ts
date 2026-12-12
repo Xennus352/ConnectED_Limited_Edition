@@ -10,7 +10,7 @@ const delegates: Array<{ model: AuthModel; client: any }> = [
   { model: "Teacher", client: prisma.teacher },
   { model: "Student", client: prisma.student },
   { model: "Parent", client: prisma.parent },
-  // Drivers authenticate against the same username/password flow so the
+  // Drivers authenticate against the same email/password flow so the
   // GPS tracker on /driver/location can carry a real JWT.
   { model: "Driver", client: prisma.driver },
 ];
@@ -61,22 +61,22 @@ const includesFor = (model: AuthModel) => {
 
 /**
  * POST /api/auth/sign-in
- * body: { username, password }
+ * body: { email, password }
  * ->    { success, message, data: { token, user } }
  */
 export const signIn = asyncHandler(async (req, res) => {
-  const username = String(req.body?.username ?? "").trim();
+  const email = String(req.body?.email ?? "").trim().toLowerCase();
   const password = String(req.body?.password ?? "");
 
-  if (!username || !password) {
-    throw badRequest("Username and password are required");
+  if (!email || !password) {
+    throw badRequest("Email and password are required");
   }
 
   let found: any = null;
   let model: AuthModel | null = null;
 
   for (const entry of delegates) {
-    const candidate = await entry.client.findUnique({ where: { username } });
+    const candidate = await entry.client.findFirst({ where: { email } });
     if (candidate) {
       found = candidate;
       model = entry.model;
@@ -84,7 +84,7 @@ export const signIn = asyncHandler(async (req, res) => {
     }
   }
 
-  const invalid = unauthorized("Invalid username or password");
+  const invalid = unauthorized("Invalid email or password");
 
   if (!found || !model) throw invalid;
 

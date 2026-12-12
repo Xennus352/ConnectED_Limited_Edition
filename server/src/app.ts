@@ -1,4 +1,7 @@
 import path from "path";
+import { prisma } from "./config/prisma";
+import { asyncHandler } from "./lib/async-handler";
+import { signInLimiter } from "./middlewares/sign-in-limiter";
 import cors from "cors";
 import express, { Router } from "express";
 import morgan from "morgan";
@@ -21,8 +24,9 @@ import {
   driversRouter,
 } from "./modules/users/users.routes";
 import { usersRouter } from "./modules/users/users.router";
-import { conversationsRouter } from "./modules/chat/chat.routes";
-import {
+import { aiRouter } from "./modules/ai/ai.routes";
+import { teachingAssignmentsRouter, teachingScopeRouter } from "./modules/people/teaching.routes";
+import { conversationsRouter } from "./modules/chat/chat.routes";import {
   assignmentsRouter,
   classesRouter,
   examsRouter,
@@ -31,6 +35,8 @@ import {
   subjectsRouter,
   studentDashboardRouter,
 } from "./modules/academic/academic.routes";
+import { academicBrowseRouter } from "./modules/academic/academic-browse.routes";
+import { timetablesRouter } from "./modules/academic/timetables.routes";
 import {
   announcementsRouter,
   attendancesRouter,
@@ -57,6 +63,16 @@ export const createApp = () => {
   const app = express();
 
   app.disable("x-powered-by");
+  app.use((_req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "same-origin");
+    next();
+  });
+  // Axios considers 304 outside its default successful status range, and
+  // authenticated API documents must not be reused from a browser cache.
+  // Sending ordinary 200 JSON responses avoids failed reload/retry loops.
+  app.disable("etag");
   app.use(express.json({ limit: "2mb" }));
   app.use(express.urlencoded({ extended: true }));
   app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
@@ -74,10 +90,20 @@ export const createApp = () => {
   // Uploaded avatars / subject covers
   app.use(
     "/uploads",
-    express.static(path.join(__dirname, "..", "uploads"))
+    express.static(path.join(__dirname, "..", "uploads"), {
+      dotfiles: "deny",
+      setHeaders: (res) => {
+        res.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
+        res.setHeader("Content-Disposition", "attachment");
+      },
+    })
   );
 
   const api = Router();
+  api.use((_req, res, next) => {
+    res.setHeader("Cache-Control", "no-store");
+    next();
+  });
 
   api.get("/health", (_req, res) => {
     res.json({
@@ -88,8 +114,13 @@ export const createApp = () => {
     });
   });
 
+  api.get("/ready", asyncHandler(async (_req, res) => {
+    await prisma.$runCommandRaw({ ping: 1 });
+    res.json({ success: true, database: "ready" });
+  }));
+
   // --- public ------------------------------------------------------------
-  api.post("/auth/sign-in", signIn);
+  api.post("/auth/sign-in", signInLimiter, signIn);
 
   // --- everything below needs a valid token -------------------------------
   api.use(requireAuth);
@@ -103,8 +134,11 @@ export const createApp = () => {
   api.use("/students", studentsRouter);
   api.use("/parents", parentsRouter);
   api.use("/drivers", driversRouter);
+  api.use("/teaching-assignments", teachingAssignmentsRouter);
+  api.use("/teaching-scope", teachingScopeRouter);
 
   api.use("/users", usersRouter);
+  api.use("/ai", aiRouter);
   api.use("/conversations", conversationsRouter);
 
   // Scoped + telemetry endpoints FIRST: they own `/buses/:id/track` and the
@@ -135,6 +169,8 @@ export const createApp = () => {
   api.use("/bus-assignments", fleetAdmins, busAssignmentsRouter);
   api.use("/bus-locations", fleetAdmins, busLocationRouter);
 
+  api.use("/academic", academicBrowseRouter);
+  api.use("/timetables", timetablesRouter);
   api.use("/classes", classesRouter);
   api.use("/rooms", roomsRouter);
   api.use("/subjects", subjectsRouter);
@@ -150,6 +186,15 @@ export const createApp = () => {
 
   app.use("/api", api);
 
+  if (process.env.NODE_ENV === "production") {
+    const clientDir = path.resolve(__dirname, "../../client/dist");
+    app.use(express.static(clientDir, { index: false }));
+    app.get("*", (req, res, next) => {
+      if (req.path.startsWith("/api/") || req.path.startsWith("/uploads/")) return next();
+      res.setHeader("Cache-Control", "no-cache");
+      res.sendFile(path.join(clientDir, "index.html"));
+    });
+  }
   app.use(notFoundHandler);
   app.use(errorHandler);
 

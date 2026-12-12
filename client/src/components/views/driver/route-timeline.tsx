@@ -79,7 +79,7 @@ export const RouteTimeline: React.FC<RouteTimelineProps> = ({
                 <span className='text-xs tabular-nums text-muted-foreground'>{stop.time}</span>
               ) : null}
               {stop.state === "current" ? (
-                <span className='rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary'>
+                <span className='rounded-full bg-primary/10 px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wide text-primary'>
                   current
                 </span>
               ) : null}

@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export const TableLoading: React.FC<{ columns: number }> = ({ columns }) => {
   return (
-    <Table>
+    <Table className='min-w-[880px]'>
       <TableHeader>
         <TableRow>
           {Array.from({ length: columns }, (_, index) => (
@@ -37,7 +37,7 @@ export const TableLoading: React.FC<{ columns: number }> = ({ columns }) => {
 
 export const PaginationLoading: React.FC = () => {
   return (
-    <div className='flex items-center justify-between py-4'>
+    <div className='flex flex-wrap items-center justify-between gap-3 py-4'>
       <Skeleton className='w-[140px] h-7' />
 
       <div className='flex items-center gap-4'>

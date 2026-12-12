@@ -21,7 +21,7 @@ export interface DriverSettingsT {
   /** Reduce decorative animations (overrides effects even when the OS
    * prefers-reduced-motion is off). */
   reduceAnimations: boolean;
-  /** Broadcast the browser GPS continuously from the live map. */
+  /** Broadcast the browser GPS across driver pages. */
   autoBroadcast: boolean;
   /** Unit preference is informational; "km" is the only server unit. */
   units: "km";
@@ -57,16 +57,26 @@ export const useDriverSettings = (): {
 } => {
   const [settings, setSettings] = React.useState<DriverSettingsT>(loadSettings);
 
+  React.useEffect(() => {
+    const sync = () => setSettings(loadSettings());
+    window.addEventListener("driver-settings-change", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("driver-settings-change", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
   const update = React.useCallback((patch: Partial<DriverSettingsT>) => {
-    setSettings((current) => {
-      const next = { ...current, ...patch };
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      return next;
-    });
+    const next = { ...loadSettings(), ...patch };
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event("driver-settings-change"));
+    setSettings(next);
   }, []);
 
   const reset = React.useCallback(() => {
     window.localStorage.removeItem(STORAGE_KEY);
+    window.dispatchEvent(new Event("driver-settings-change"));
     setSettings(DRIVER_SETTINGS_DEFAULTS);
   }, []);
 

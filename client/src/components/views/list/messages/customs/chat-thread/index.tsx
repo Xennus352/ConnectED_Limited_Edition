@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import classNames from "classnames";
 import { format } from "date-fns";
 import { useTranslation } from "react-i18next";
+import useAuthUser from "react-auth-kit/hooks/useAuthUser";
 import { IoSend } from "react-icons/io5";
 import { FaUserClock } from "react-icons/fa6";
 import { PhotoProvider, PhotoView } from "react-photo-view";
@@ -10,8 +11,11 @@ import {
   Check,
   CheckCheck,
   FileText,
+  Lock,
+  MessageSquareOff,
   MoreVertical,
   Paperclip,
+  ShieldAlert,
   ShieldCheck,
   Trash2,
   X,
@@ -23,12 +27,22 @@ import {
   IMessage,
   IUserRef,
 } from "@/interfaces/conversation";
+import { TUser } from "@/interfaces/user";
 import { useRealtime } from "@/providers/socket-provider";
 import { useUploadFile } from "@/services/messages";
+import { useAdminChatBlockService } from "@/services/users/blocks";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -80,14 +94,22 @@ const ChatThread: React.FC<PropsI> = ({
   onDelete,
 }) => {
   const { t } = useTranslation();
+  const authUser = useAuthUser<TUser>();
   const realtime = useRealtime();
   const uploadFile = useUploadFile();
+  const { chatBlockUser: blockUserChat, chatUnblockUser: unblockUserChat } =
+    useAdminChatBlockService();
   const [text, setText] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [chatRestrictOpen, setChatRestrictOpen] = useState(false);
+  const [chatRestrictReason, setChatRestrictReason] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const isAdmin =
+    authUser?.role === "admin" || authUser?.role === "super-admin";
 
   // Clear the composer when switching conversations.
   useEffect(() => {
@@ -127,8 +149,14 @@ const ChatThread: React.FC<PropsI> = ({
   const canSend = isAccepted;
 
   const blockedById = conversation.blockedById ?? null;
-  const iBlocked = blockedById === currentUserId;
-  const theyBlocked = Boolean(blockedById) && !iBlocked;
+  const iBlocked = Boolean(
+    conversation.blockedByMe ?? (blockedById === currentUserId)
+  );
+  const theyBlocked = Boolean(
+    conversation.blockedByOther ?? (Boolean(blockedById) && !iBlocked)
+  );
+  const myChatBlocked = Boolean(conversation.myChatBlocked);
+  const otherChatBlocked = Boolean(conversation.otherChatBlocked);
 
   const online = realtime.isOnline(other?._id);
   const typingNow = realtime.isTyping(conversation._id, other?._id);
@@ -147,11 +175,28 @@ const ChatThread: React.FC<PropsI> = ({
   };
 
   const statusLine = () => {
+    if (myChatBlocked) {
+      return (
+        <span className="text-[#C87D32]">
+          Messaging restricted by administrator
+        </span>
+      );
+    }
+    if (iBlocked && theyBlocked) {
+      return <span className="text-destructive">Mutually blocked</span>;
+    }
     if (iBlocked) {
       return <span className="text-destructive">{t("messages.blocked_by_you")}</span>;
     }
     if (theyBlocked) {
-      return <span className="text-destructive">{t("messages.blocked_you")}</span>;
+      return <span className="text-muted-foreground">Messaging unavailable</span>;
+    }
+    if (otherChatBlocked) {
+      return (
+        <span className="text-[#C87D32]">
+          User chat restricted by admin
+        </span>
+      );
     }
     if (!isAccepted) {
       return (
@@ -209,7 +254,7 @@ const ChatThread: React.FC<PropsI> = ({
   const removeFile = (index: number) =>
     setFiles((prev) => prev.filter((_, i) => i !== index));
 
-  const composerBlocked = iBlocked || theyBlocked;
+  const composerBlocked = iBlocked || theyBlocked || myChatBlocked;
 
   return (
     <div
@@ -240,7 +285,29 @@ const ChatThread: React.FC<PropsI> = ({
           <p className="truncate text-sm">{statusLine()}</p>
         </div>
 
-        {isAccepted && (
+        <div className="flex items-center gap-1.5">
+          {iBlocked ? (
+            <Button
+              size="sm"
+              variant="outline"
+              className="hidden sm:inline-flex h-8 gap-1.5 rounded-lg border-border/70 text-xs font-medium"
+              onClick={() => onUnblock?.(conversation._id)}
+            >
+              <ShieldCheck className="size-3.5 text-[#0F5C4C]" />
+              {t("messages.unblock_user")}
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="hidden sm:inline-flex h-8 gap-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-destructive"
+              onClick={() => onBlock?.(conversation._id)}
+            >
+              <Ban className="size-3.5" />
+              {t("messages.block_user")}
+            </Button>
+          )}
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -251,21 +318,44 @@ const ChatThread: React.FC<PropsI> = ({
                 <MoreVertical className="size-4" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" className="w-52">
               {iBlocked ? (
                 <DropdownMenuItem onSelect={() => onUnblock?.(conversation._id)}>
-                  <ShieldCheck className="mr-2 size-4" />
+                  <ShieldCheck className="mr-2 size-4 text-[#0F5C4C]" />
                   {t("messages.unblock_user")}
                 </DropdownMenuItem>
               ) : (
-                <DropdownMenuItem
-                  disabled={theyBlocked}
-                  onSelect={() => onBlock?.(conversation._id)}
-                >
+                <DropdownMenuItem onSelect={() => onBlock?.(conversation._id)}>
                   <Ban className="mr-2 size-4" />
                   {t("messages.block_user")}
                 </DropdownMenuItem>
               )}
+
+              {isAdmin && other?._id && (
+                <>
+                  <DropdownMenuSeparator />
+                  {otherChatBlocked ? (
+                    <DropdownMenuItem
+                      onSelect={() => unblockUserChat.mutate(other._id)}
+                    >
+                      <ShieldCheck className="mr-2 size-4 text-[#0F5C4C]" />
+                      Restore chat access
+                    </DropdownMenuItem>
+                  ) : (
+                    <DropdownMenuItem
+                      className="text-[#C87D32] focus:text-[#C87D32]"
+                      onSelect={() => {
+                        setChatRestrictReason("");
+                        setChatRestrictOpen(true);
+                      }}
+                    >
+                      <MessageSquareOff className="mr-2 size-4" />
+                      Restrict user chat
+                    </DropdownMenuItem>
+                  )}
+                </>
+              )}
+
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 className="text-destructive focus:text-destructive"
@@ -276,7 +366,7 @@ const ChatThread: React.FC<PropsI> = ({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        )}
+        </div>
       </div>
 
       {/* Accept gate for incoming pending requests */}
@@ -377,8 +467,10 @@ const ChatThread: React.FC<PropsI> = ({
 
                       <div
                         className={classNames(
-                          "mt-0.5 flex items-center justify-end gap-1 text-xs",
-                          mine ? "text-primary-foreground/80" : "text-muted-foreground"
+                          "mt-0.5 flex items-center justify-end gap-1 text-sm font-medium",
+                          mine
+                            ? "text-primary-foreground/90"
+                            : "text-foreground/70"
                         )}
                       >
                         <span>{format(new Date(msg.createdAt), "HH:mm")}</span>
@@ -412,20 +504,47 @@ const ChatThread: React.FC<PropsI> = ({
         </PhotoProvider>
       </ScrollArea>
 
-      {/* Blocked banner replaces the composer */}
+      {/* Blocked / Restricted banner replaces the composer */}
       {composerBlocked ? (
-        <div className="flex flex-col items-center gap-2 border-t border-border px-4 py-4 text-center">
-          <p className="text-sm text-muted-foreground">
-            {iBlocked ? t("messages.blocked_by_you") : t("messages.blocked_you")}
-          </p>
-          {iBlocked && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => onUnblock?.(conversation._id)}
-            >
-              {t("messages.unblock_user")}
-            </Button>
+        <div className="flex flex-col items-center gap-2 border-t border-border bg-muted/30 px-5 py-4 text-center">
+          {myChatBlocked ? (
+            <>
+              <div className="inline-flex items-center gap-1.5 text-sm font-medium text-[#C87D32]">
+                <Lock className="size-4" />
+                <span>Your messaging privileges have been restricted by an administrator.</span>
+              </div>
+              {conversation.myChatBlockReason && (
+                <p className="text-xs text-muted-foreground">
+                  Reason: {conversation.myChatBlockReason}
+                </p>
+              )}
+            </>
+          ) : theyBlocked && !iBlocked ? (
+            <div className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+              <ShieldAlert className="size-4 shrink-0 text-muted-foreground" />
+              <span>
+                Messaging is unavailable. You cannot send messages to this user.
+              </span>
+            </div>
+          ) : (
+            <>
+              <p className="text-sm text-muted-foreground">
+                {theyBlocked
+                  ? "You have blocked this user, and messaging is currently unavailable."
+                  : t("messages.blocked_by_you")}
+              </p>
+              {iBlocked && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-8 rounded-lg"
+                  onClick={() => onUnblock?.(conversation._id)}
+                >
+                  <ShieldCheck className="mr-1.5 size-3.5 text-[#0F5C4C]" />
+                  {t("messages.unblock_user")}
+                </Button>
+              )}
+            </>
           )}
         </div>
       ) : (
@@ -522,6 +641,57 @@ const ChatThread: React.FC<PropsI> = ({
           </div>
         </form>
       )}
+      {/* Admin Restrict Chat Modal */}
+      <Dialog open={chatRestrictOpen} onOpenChange={setChatRestrictOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Restrict user chat access</DialogTitle>
+            <DialogDescription>
+              Prevent {other?.fullName || "this user"} from sending messages or starting new conversations until restored by an administrator.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2 py-2">
+            <label className="text-xs font-medium text-muted-foreground">
+              Reason (optional)
+            </label>
+            <textarea
+              value={chatRestrictReason}
+              onChange={(e) => setChatRestrictReason(e.target.value)}
+              placeholder="e.g., Violated school messaging policy"
+              rows={3}
+              className="w-full rounded-xl border border-input bg-transparent px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            />
+          </div>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setChatRestrictOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={!other?._id || blockUserChat.isPending}
+              className="bg-[#C87D32] text-white hover:bg-[#b56f2a]"
+              onClick={() => {
+                if (!other?._id) return;
+                blockUserChat.mutate(
+                  {
+                    userId: other._id,
+                    reason: chatRestrictReason.trim() || undefined,
+                  },
+                  {
+                    onSuccess: () => setChatRestrictOpen(false),
+                  }
+                );
+              }}
+            >
+              Restrict chat
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

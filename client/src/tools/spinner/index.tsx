@@ -8,7 +8,7 @@ interface LoadingSpinnerProps {
 }
 
 const sizeClasses = {
-  sm: "text-[16px]",
+  sm: "text-[17px]",
   md: "text-[22px]",
   lg: "text-[32px]",
   xl: "text-[42px]",

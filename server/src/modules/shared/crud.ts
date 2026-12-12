@@ -33,7 +33,7 @@ export interface CrudOptions {
   postWhere?: (
     where: Record<string, any>,
     query: Record<string, any>
-  ) => void;
+  ) => void | Promise<void>;
   dates?: string[];
   lists?: string[];
   orderBy?: Record<string, "asc" | "desc">;
@@ -155,7 +155,7 @@ export const crudRouter = (options: CrudOptions): Router => {
     assertRoleIf(req, authz?.readRoles);
     if (authz?.readScope) await authz.readScope(req, where);
 
-    postWhere?.(where, req.query as Record<string, any>);
+    await postWhere?.(where, req.query as Record<string, any>);
 
     const { paginate, limit, skip, page } = readPagination(
       req.query as Record<string, any>
@@ -277,7 +277,7 @@ export const crudRouter = (options: CrudOptions): Router => {
 
         if (authz?.readScope) await authz.readScope(req, where);
 
-        postWhere?.(where, req.query as Record<string, any>);
+        await postWhere?.(where, req.query as Record<string, any>);
 
         const rows = await model.findMany({ where, include, orderBy });
         const data = await Promise.all(rows.map(present));

@@ -26,7 +26,7 @@ const ChildSchedule: React.FC<{ user: IStudent }> = ({ user }) => {
         <div key={lesson._id} className="flex min-w-0 items-center gap-3 rounded-xl bg-muted/50 p-3 transition hover:bg-primary/[0.06]">
           <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><BookOpen size={18} /></div>
           <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{lesson.name}</p><p className="truncate text-xs text-muted-foreground">{lesson.subject?.name ?? lesson.teacher?.fullName ?? "Class lesson"}</p></div>
-          <div className="shrink-0 text-right"><p className="text-xs font-semibold">{lesson.day.slice(0, 3)}</p><p className="mt-1 flex items-center justify-end gap-1 text-[11px] text-muted-foreground"><Clock3 size={12} />{timeLabel(lesson.startTime)}</p></div>
+          <div className="shrink-0 text-right"><p className="text-xs font-semibold">{lesson.day.slice(0, 3)}</p><p className="mt-1 flex items-center justify-end gap-1 text-[13px] text-muted-foreground"><Clock3 size={12} />{timeLabel(lesson.startTime)}</p></div>
         </div>
       ))}
       {lessons.length > 3 && <p className="px-1 pt-1 text-xs text-muted-foreground">Showing the latest 3 of {lessons.length} weekly lessons</p>}

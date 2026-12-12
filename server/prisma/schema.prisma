@@ -18,9 +18,14 @@ model Admin {
   username     String   @unique
   email        String?
   password     String
-  isActive     Boolean  @default(true)
-  isBanned     Boolean  @default(false)
-  role         String   @default("admin")
+  isActive        Boolean   @default(true)
+  isBanned        Boolean   @default(false)
+  suspendedReason String    @default("")
+  suspendedAt     DateTime?
+  chatBlocked     Boolean   @default(false)
+  chatBlockReason String    @default("")
+  chatBlockedAt   DateTime?
+  role            String    @default("admin")
   address      String   @default("")
   profilePhoto String   @default("")
   gender       String   @default("male")
@@ -38,9 +43,14 @@ model Teacher {
   username     String   @unique
   email        String?
   password     String
-  isActive     Boolean  @default(true)
-  isBanned     Boolean  @default(false)
-  role         String   @default("teacher")
+  isActive        Boolean   @default(true)
+  isBanned        Boolean   @default(false)
+  suspendedReason String    @default("")
+  suspendedAt     DateTime?
+  chatBlocked     Boolean   @default(false)
+  chatBlockReason String    @default("")
+  chatBlockedAt   DateTime?
+  role            String    @default("teacher")
   address      String   @default("")
   profilePhoto String   @default("")
   gender       String   @default("male")
@@ -57,6 +67,12 @@ model Teacher {
   classes Class[]  @relation("ClassTeacher")
   lessons Lesson[]
 
+  /// Exact class-subject combinations this teacher is assigned to teach.
+  /// This is the authoritative source of a teacher's academic scope: being a
+  /// teacher, or being linked to a class or a subject on its own, never grants
+  /// access to the other half of the combination.
+  teachingAssignments TeachingAssignment[]
+
   /// MongoDB has no implicit many-to-many, so both links below are kept as
   /// plain lists of ids and expanded to full documents in the service layer.
   subjectIds String[] @default([])
@@ -72,9 +88,14 @@ model Student {
   username     String   @unique
   email        String?
   password     String
-  isActive     Boolean  @default(true)
-  isBanned     Boolean  @default(false)
-  role         String   @default("student")
+  isActive        Boolean   @default(true)
+  isBanned        Boolean   @default(false)
+  suspendedReason String    @default("")
+  suspendedAt     DateTime?
+  chatBlocked     Boolean   @default(false)
+  chatBlockReason String    @default("")
+  chatBlockedAt   DateTime?
+  role            String    @default("student")
   address      String   @default("")
   profilePhoto String   @default("")
   gender       String   @default("male")
@@ -105,9 +126,14 @@ model Parent {
   username     String   @unique
   email        String?
   password     String
-  isActive     Boolean  @default(true)
-  isBanned     Boolean  @default(false)
-  role         String   @default("parent")
+  isActive        Boolean   @default(true)
+  isBanned        Boolean   @default(false)
+  suspendedReason String    @default("")
+  suspendedAt     DateTime?
+  chatBlocked     Boolean   @default(false)
+  chatBlockReason String    @default("")
+  chatBlockedAt   DateTime?
+  role            String    @default("parent")
   address      String   @default("")
   profilePhoto String   @default("")
   gender       String   @default("male")
@@ -154,9 +180,12 @@ model Class {
   primaryTeachers Teacher[]      @relation("PrimaryClass")
   students        Student[]      @relation("StudentClass")
   lessons         Lesson[]
+  timetableVersions TimetableVersion[]
+  teachingAssignments TeachingAssignment[]
   announcements   Announcement[]
   events          Event[]
   attendances     Attendance[]
+  attendanceSessions AttendanceSession[]
   results         Result[]
 }
 
@@ -170,6 +199,42 @@ model Subject {
   updatedAt   DateTime @updatedAt
 
   lessons Lesson[]
+  results Result[]
+  teachingAssignments TeachingAssignment[]
+}
+
+/// A teaching assignment is the pair (teacher, class, subject): the unit of
+/// academic authorization. A teacher listed for Grade 9-B may only reach the
+/// subjects they are actually assigned to teach there, never every subject in
+/// the class. `status` + the validity window decide whether the assignment
+/// currently grants access; deactivating one revokes future access without
+/// touching historical academic records.
+model TeachingAssignment {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  /// active | inactive
+  status    String    @default("active")
+  /// Optional academic year / term label, for schools that scope by year.
+  academicYear String @default("")
+  startDate DateTime?
+  endDate   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  teacherId String  @db.ObjectId
+  teacher   Teacher @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  classId   String  @db.ObjectId
+  class     Class   @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  subjectId String  @db.ObjectId
+  subject   Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  /// One row per exact combination: re-activating an assignment flips `status`
+  /// back to active instead of creating a duplicate.
+  @@unique([teacherId, classId, subjectId])
+  @@index([teacherId, status])
+  @@index([classId, subjectId])
 }
 
 model Lesson {
@@ -179,6 +244,7 @@ model Lesson {
   startTime DateTime
   endTime   DateTime
   status    String   @default("scheduled")
+  periodNumber Int?
   videos    String[] @default([])
 
   createdAt DateTime @default(now())
@@ -192,20 +258,98 @@ model Lesson {
 
   teacherId String?  @db.ObjectId
   teacher   Teacher? @relation(fields: [teacherId], references: [id])
+  /// Imported display text retained when a workbook teacher cannot be matched to a teacher account.
+  teacherLabel String?
 
   roomId String? @db.ObjectId
   room   Room?   @relation(fields: [roomId], references: [id])
+  /// Imported room text retained when the workbook label does not match a configured room.
+  roomLabel String?
+
+  timetableVersionId String? @db.ObjectId
+  timetableVersion   TimetableVersion? @relation(fields: [timetableVersionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   exams       Exam[]
   assignments Assignment[]
   attendances Attendance[]
+  attendanceSessions AttendanceSession[]
+
+  @@index([classId, day, status])
+  @@index([teacherId, day, status])
+  @@index([timetableVersionId, day])
+}
+
+/// Versioned timetable history; Lesson rows remain the authoritative schedule.
+model TimetableVersion {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  classId        String   @db.ObjectId
+  academicYear   String
+  term           String   @default("")
+  revision       Int
+  status         String   @default("draft")
+  effectiveFrom  DateTime?
+  effectiveTo    DateTime?
+  sourceFileName String?
+  sourceFileKey  String?
+  sourceHash     String?
+  createdById    String   @db.ObjectId
+  createdByRole  String
+  publishedById  String?  @db.ObjectId
+  publishedAt    DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  class   Class    @relation(fields: [classId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  lessons Lesson[]
+  audits  TimetableAudit[]
+
+  @@unique([classId, academicYear, term, revision])
+  @@index([classId, status, effectiveFrom])
+  @@index([status, academicYear, term])
+  @@index([sourceHash])
+}
+
+/// Append-only audit history for timetable mutations and publication.
+model TimetableAudit {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  versionId String   @db.ObjectId
+  actorId   String   @db.ObjectId
+  actorRole String
+  action    String
+  details   Json?
+  createdAt DateTime @default(now())
+
+  version TimetableVersion @relation(fields: [versionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([versionId, createdAt])
+}
+
+/// Durable in-app publication notices; recipient-level keys make retries safe.
+model TimetableNotification {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  dedupeKey      String   @unique
+  recipientId    String   @db.ObjectId
+  recipientModel String
+  title          String
+  message        String
+  href           String
+  versionId      String   @db.ObjectId
+  readAt         DateTime?
+  createdAt      DateTime @default(now())
+
+  @@index([recipientId, recipientModel, createdAt])
+  @@index([versionId])
 }
 
 model Exam {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  name      String
-  startTime DateTime
-  endTime   DateTime
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  name       String
+  startTime  DateTime
+  endTime    DateTime
+  /// The maximum mark a student can score on this exam.
+  totalMarks Float    @default(100)
+  /// Contribution of this exam to the subject/term aggregate, as a percentage.
+  weight     Float    @default(100)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -217,10 +361,14 @@ model Exam {
 }
 
 model Assignment {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  name      String
-  startDate DateTime
-  dueDate   DateTime
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  name       String
+  startDate  DateTime
+  dueDate    DateTime
+  /// The maximum mark a student can score on this assignment.
+  totalMarks Float    @default(100)
+  /// Contribution of this assignment to the subject/term aggregate, as a %.
+  weight     Float    @default(100)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -236,9 +384,24 @@ model Assignment {
 // ---------------------------------------------------------------------------
 
 model Result {
-  id          String @id @default(auto()) @map("_id") @db.ObjectId
-  score       Int    @default(0)
-  description String @default("")
+  id          String  @id @default(auto()) @map("_id") @db.ObjectId
+  score       Float   @default(0)
+  /// The maximum mark this result was graded against (copied from the
+  /// assessment so a historical result stays correct if the exam is edited).
+  totalMarks  Float   @default(100)
+  /// Weight of this result within the subject/term aggregate, as a percentage.
+  weight      Float   @default(100)
+  /// Derived server-side from score / totalMarks, stored for filtering & sort.
+  percentage  Float   @default(0)
+  /// Derived letter grade (A*, A, B … F) from the percentage.
+  grade       String  @default("")
+  /// Derived GPA point for the grade (4.0 scale).
+  gradePoint  Float   @default(0)
+  /// draft = teacher still working, published = visible to students/parents.
+  status      String  @default("draft")
+  remarks     String  @default("")
+  publishedAt DateTime?
+  description String  @default("")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -254,6 +417,14 @@ model Result {
 
   classId String? @db.ObjectId
   class   Class?  @relation(fields: [classId], references: [id])
+
+  subjectId String?  @db.ObjectId
+  subject   Subject? @relation(fields: [subjectId], references: [id])
+
+  /// Who recorded (and, for published rows, released) the result. Polymorphic
+  /// like announcements' author, so it is stored as id + model.
+  recordedById    String? @db.ObjectId
+  recordedByModel String  @default("")
 }
 
 model Attendance {
@@ -274,6 +445,79 @@ model Attendance {
 
   classId String? @db.ObjectId
   class   Class?  @relation(fields: [classId], references: [id])
+
+  sessionId String? @db.ObjectId
+  session AttendanceSession? @relation(fields: [sessionId], references: [id])
+  auditHistory AttendanceAudit[]
+
+  @@index([classId, date])
+  @@index([studentId, date])
+  @@index([sessionId, studentId])
+  @@unique([classId, date, studentId, lessonId])
+}
+
+/// One class-wide daily event or one occurrence of a timetable lesson.
+/// sessionKey is application-derived and unique so repeated subjects remain
+/// separate by Lesson ID while retries converge on the same session.
+model AttendanceSession {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  sessionKey String @unique
+  mode String @default("daily") // daily | lesson
+  date DateTime
+  status String @default("in_progress") // in_progress | finalized
+  revision Int @default(0)
+  classId String @db.ObjectId
+  class Class @relation(fields: [classId], references: [id])
+  lessonId String? @db.ObjectId
+  lesson Lesson? @relation(fields: [lessonId], references: [id])
+  subjectId String? @db.ObjectId
+  teacherId String? @db.ObjectId
+  createdById String? @db.ObjectId
+  createdByModel String @default("")
+  finalizedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  attendance Attendance[]
+
+  @@index([classId, date])
+  @@index([lessonId, date])
+}
+
+/// Immutable before/after record for attendance corrections.
+model AttendanceAudit {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  attendanceId String @db.ObjectId
+  attendance Attendance @relation(fields: [attendanceId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sessionId String? @db.ObjectId
+  studentId String? @db.ObjectId
+  previousStatus String
+  newStatus String
+  changedById String? @db.ObjectId
+  changedByModel String @default("")
+  reason String @default("")
+  createdAt DateTime @default(now())
+
+  @@index([attendanceId, createdAt])
+  @@index([sessionId, createdAt])
+}
+
+/// Durable in-app delivery record; no external email/push provider is
+/// currently configured by this project.
+model AttendanceNotification {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  eventKey String @unique
+  recipientId String @db.ObjectId
+  recipientModel String // student | parent
+  studentId String @db.ObjectId
+  sessionId String @db.ObjectId
+  type String // absence | late | correction | daily_summary
+  title String
+  message String
+  status String @default("delivered") // persisted in-app
+  readAt DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([recipientId, createdAt])
 }
 
 // `createdBy` is polymorphic (admin | teacher), so it is stored as a plain
@@ -360,9 +604,14 @@ model Driver {
   username     String   @unique
   email        String?
   password     String
-  isActive     Boolean  @default(true)
-  isBanned     Boolean  @default(false)
-  role         String   @default("driver")
+  isActive        Boolean   @default(true)
+  isBanned        Boolean   @default(false)
+  suspendedReason String    @default("")
+  suspendedAt     DateTime?
+  chatBlocked     Boolean   @default(false)
+  chatBlockReason String    @default("")
+  chatBlockedAt   DateTime?
+  role            String    @default("driver")
   address      String   @default("")
   profilePhoto String   @default("")
   gender       String   @default("male")
@@ -747,6 +996,7 @@ model FuelRecord {
   driverId      String   @db.ObjectId
   date          DateTime
   liters        Float
+  fuelGrade     String   @default("")
   pricePerLiter Float?
   totalCost     Float?
   odometer      Int?
@@ -775,4 +1025,21 @@ model DriverShift {
   busId  String? @db.ObjectId
 
   @@index([driverId, shiftStart])
+}
+
+
+// ---------------------------------------------------------------------------
+// Safety & User-to-User Blocking
+// ---------------------------------------------------------------------------
+
+model UserBlock {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  blockerId String   @db.ObjectId
+  blockedId String   @db.ObjectId
+  reason    String   @default("")
+  createdAt DateTime @default(now())
+
+  @@unique([blockerId, blockedId])
+  @@index([blockerId])
+  @@index([blockedId])
 }

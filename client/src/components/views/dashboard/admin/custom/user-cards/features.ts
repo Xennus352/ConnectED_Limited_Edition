@@ -37,7 +37,7 @@ const useUserCardsFeatures = () => {
       _id: "4",
       count: data?.parentsCount || 0,
       title: t("app_sidebar.parents"),
-      url: "subjects",
+      url: "parents",
     },
   ];
 

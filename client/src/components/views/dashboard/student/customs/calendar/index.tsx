@@ -1,44 +1,26 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 
 import { Calendar } from "@/components/ui/calendar";
 import { Card } from "@/components/ui/card";
-import { useSearchParams } from "react-router-dom";
 
+/**
+ * Realtime dashboard calendar.
+ *
+ * Selection lives in component state only — it is deliberately not written to
+ * the URL, so changing days never navigates, remounts the page, or adds a
+ * `?date=` history entry.
+ */
 const CalendarComponent: React.FC = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [date, setDate] = useState<Date | undefined>(new Date());
-
-  useEffect(() => {
-    const dateString = searchParams.get("date");
-    if (dateString) {
-      const parsedDate = new Date(dateString);
-      if (!isNaN(parsedDate.getTime())) {
-        setDate(parsedDate);
-      }
-    } else {
-      setDate(new Date());
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
-
-  useEffect(() => {
-    if (date) {
-      setSearchParams((prev) => {
-        const newParams = new URLSearchParams(prev);
-        newParams.set("date", date.toISOString().split("T")[0]); // Set date in YYYY-MM-DD format
-        return newParams;
-      });
-    }
-  }, [date, setSearchParams]);
+  const [date, setDate] = useState<Date | undefined>(() => new Date());
 
   return (
-    <Card>
-      {/* <h4 className='text-lg font-semibold'>Calendar</h4> */}
+    <Card className='p-1.5'>
       <Calendar
         mode='single'
         selected={date}
         onSelect={setDate}
-        className='rounded-md border flex justify-center'
+        defaultMonth={date}
+        className='flex justify-center'
       />
     </Card>
   );

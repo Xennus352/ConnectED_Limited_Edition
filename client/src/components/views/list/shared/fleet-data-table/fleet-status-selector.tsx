@@ -25,11 +25,11 @@ const FleetStatusSelector: React.FC<IFleetStatusSelectorProps> = ({
 }) => {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const currentStatus = searchParams.get(param) || "";
+  const currentStatus = searchParams.get(param) || "__all__";
 
   const handleSelectChange = (value: string) => {
     const newSearchParams = new URLSearchParams(searchParams);
-    if (value) newSearchParams.set(param, value);
+    if (value !== "__all__") newSearchParams.set(param, value);
     else newSearchParams.delete(param);
     setSearchParams(newSearchParams);
   };
@@ -40,7 +40,7 @@ const FleetStatusSelector: React.FC<IFleetStatusSelectorProps> = ({
         <SelectValue placeholder='All' />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value=''>All</SelectItem>
+        <SelectItem value='__all__'>All</SelectItem>
         {options?.map((item) => (
           <SelectItem key={item.value} value={item.value}>
             {item.label}

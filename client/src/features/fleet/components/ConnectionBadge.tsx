@@ -50,7 +50,7 @@ const ConnectionBadge: React.FC<{ className?: string }> = ({ className = "" }) =
         {status.toLowerCase().replace(/([A-Z])/g, ' $1').trim()}
       </span>
 
-      <span className='text-[11px] text-muted-foreground'>
+      <span className='text-[13px] text-muted-foreground'>
         {lastDataAge !== undefined && lastDataAge !== null ? (
           formatAge(lastDataAge)
         ) : (

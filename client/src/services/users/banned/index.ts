@@ -4,10 +4,14 @@ import useAxiosInstance from "@/api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { IDirectoryUser } from "@/interfaces/conversation";
 
-/** A banned user as returned by `GET /api/users/banned`. */
+/** A suspended user as returned by `GET /api/users/suspended` (or `/banned`). */
 export interface IBannedUser extends IDirectoryUser {
   isBanned: boolean;
   fullName: string;
+  status?: string;
+  suspendedReason?: string | null;
+  suspendedAt?: string | null;
+  chatBlocked?: boolean;
   [key: string]: unknown;
 }
 
@@ -26,44 +30,56 @@ export const useBannedService = () => {
   const getBannedUsers = useQueryHandler({
     queryKey: [...bannedKey],
     queryFn: async (): Promise<IBannedUser[]> => {
-      const response = await $axios.get("/users/banned");
+      const response = await $axios.get("/users/suspended");
       return response?.data?.data || [];
     },
   });
 
   const banUser = useMutation({
-    mutationFn: async (userId: string) => {
-      const response = await $axios.put(`/users/${userId}/ban`);
+    mutationFn: async (
+      input: string | { userId: string; reason?: string }
+    ) => {
+      const userId = typeof input === "string" ? input : input.userId;
+      const reason = typeof input === "string" ? undefined : input.reason;
+      const response = await $axios.put(`/users/${userId}/suspend`, {
+        reason: reason || undefined,
+      });
       return response?.data?.data;
     },
     onSuccess: () => {
       invalidate();
-      toast({ title: "User banned" });
+      toast({ title: "User suspended" });
     },
     onError: (error: any) => {
       toast({
         variant: "destructive",
-        title: error?.response?.data?.message || "Could not ban the user",
+        title: error?.response?.data?.message || "Could not suspend the user",
       });
     },
   });
 
   const unbanUser = useMutation({
     mutationFn: async (userId: string) => {
-      const response = await $axios.put(`/users/${userId}/unban`);
+      const response = await $axios.put(`/users/${userId}/unsuspend`);
       return response?.data?.data;
     },
     onSuccess: () => {
       invalidate();
-      toast({ title: "User unbanned" });
+      toast({ title: "User reinstated" });
     },
     onError: (error: any) => {
       toast({
         variant: "destructive",
-        title: error?.response?.data?.message || "Could not unban the user",
+        title: error?.response?.data?.message || "Could not reinstate the user",
       });
     },
   });
 
-  return { getBannedUsers, banUser, unbanUser };
+  return {
+    getBannedUsers,
+    banUser,
+    unbanUser,
+    suspendUser: banUser,
+    unsuspendUser: unbanUser,
+  };
 };

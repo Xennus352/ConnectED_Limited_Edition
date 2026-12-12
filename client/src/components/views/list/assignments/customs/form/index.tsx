@@ -6,6 +6,7 @@ import { toFormikValidationSchema } from "zod-formik-adapter";
 
 import {
   DateField,
+  InputField,
   SelectField,
   TextareaField,
 } from "@/components/form";
@@ -75,6 +76,23 @@ const AssignmentForm: React.FC = () => {
               placeholder={t("assignment_form.enter_your_dueDate")}
               loading={isAssignmentDataLoading && actionType === "edit"}
             />
+
+            <div className='grid grid-cols-2 gap-4'>
+              <InputField
+                type='number'
+                name='totalMarks'
+                label={t("assignment_form.total_marks")}
+                placeholder={t("assignment_form.total_marks")}
+                loading={isAssignmentDataLoading && actionType === "edit"}
+              />
+              <InputField
+                type='number'
+                name='weight'
+                label={t("assignment_form.weight")}
+                placeholder={t("assignment_form.weight")}
+                loading={isAssignmentDataLoading && actionType === "edit"}
+              />
+            </div>
 
             {props.touched.name ||
               (error && <span className='error mx-auto'>{error}</span>)}

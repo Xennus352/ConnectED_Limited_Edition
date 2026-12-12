@@ -223,6 +223,13 @@ const SocketProvider: React.FC<PropsI> = ({ children }) => {
         signOut();
       }
     };
+    const onBlocksUpdated = () => {
+      invalidate([...conversationsKey], true);
+      invalidate(["users", "blocks"]);
+    };
+    const onChatBlock = () => {
+      invalidate([...conversationsKey], true);
+    };
 
     // ---- Presence ---------------------------------------------------------
     const onPresenceList = (payload: {
@@ -309,6 +316,8 @@ const SocketProvider: React.FC<PropsI> = ({ children }) => {
     socket.on("presence:update", onPresenceUpdate);
     socket.on("typing", onTyping);
     socket.on("user:banned", onBanned);
+    socket.on("user:blocks-updated", onBlocksUpdated);
+    socket.on("user:chat-block", onChatBlock);
 
     return () => {
       socket.off("conversation:new", onConversationNew);
@@ -321,6 +330,8 @@ const SocketProvider: React.FC<PropsI> = ({ children }) => {
       socket.off("presence:update", onPresenceUpdate);
       socket.off("typing", onTyping);
       socket.off("user:banned", onBanned);
+      socket.off("user:blocks-updated", onBlocksUpdated);
+      socket.off("user:chat-block", onChatBlock);
     };
   }, [authHeader, queryClient, signOut]);
 

@@ -1,0 +1,14 @@
+[Unit]
+Description=ConnectED production application
+After=network.target
+[Service]
+Type=simple
+WorkingDirectory=/home/kazue/Projects/Personal/connect-ed/server
+ExecStart=/home/kazue/.nvm/versions/node/v24.22.1/bin/node --env-file=/home/kazue/Projects/Personal/connect-ed/server/.env.production /home/kazue/Projects/Personal/connect-ed/server/dist/server.js
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+[Install]
+WantedBy=default.target

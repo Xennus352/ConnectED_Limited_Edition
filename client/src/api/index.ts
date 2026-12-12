@@ -1,4 +1,5 @@
 import axios from "axios";
+import { useMemo } from "react";
 import useSignOut from "react-auth-kit/hooks/useSignOut";
 import useAuthHeader from "react-auth-kit/hooks/useAuthHeader";
 
@@ -51,8 +52,7 @@ const useAxiosInstance = () => {
   const token = useAuthHeader(); // Get the auth header
   const signOut = useSignOut(); // Get the sign out function
 
-  const axiosInstance = createAxiosInstance(token, signOut);
-  return axiosInstance;
+  return useMemo(() => createAxiosInstance(token, signOut), [token, signOut]);
 };
 
 export default useAxiosInstance;

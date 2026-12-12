@@ -1,0 +1,196 @@
+CONNECTED - PROJECT SUMMARY
+Prepared: 4 December 2026
+Source: project README and documentation in this repository
+
+================================================================
+1. TITLE
+================================================================
+
+ConnectED
+The Connected School Management Platform
+
+Planned brand name: IT Lens
+(IT Lens is a project/brand name only, not a registered company.)
+
+================================================================
+2. DESCRIPTION
+================================================================
+
+ConnectED is a modern school management platform designed for private
+schools. It brings academic workflows, administration, school
+communication, and student transportation into one connected,
+role-based system.
+
+Instead of using disconnected tools, paper records, and scattered chat
+groups, a school can manage its daily operations from a single platform.
+Each role gets its own workspace and sees only the information relevant
+to it.
+
+Who it is for:
+- School owners and principals: oversight of academics, staff, and operations.
+- Administrators: day-to-day management of people, classes, subjects,
+  rooms, communication, and transport.
+- Teachers: classes, attendance, assignments, exams, timetables, and results.
+- Parents: their child's attendance, results, announcements, messages,
+  and bus information where location data is available.
+- Students: personal timetable, assignments, exams, results, and school
+  communication.
+- Drivers / transport staff: assigned bus and route, rider management,
+  and trip working.
+
+Main functional areas:
+- Academic management: classes, rooms, subjects, lessons, timetables,
+  assignments, exams, and results.
+- Attendance and records: attendance tracking plus student, teacher,
+  parent, and driver records.
+- Communication: in-platform messaging (request then accept), announcements,
+  school events with a calendar, notifications, and realtime updates.
+- Portals and dashboards: separate dashboards for Super Admin, Admin,
+  Teacher, Student, Parent, and Driver, plus parent and student portals.
+- Transportation: buses, routes, stops, student-to-bus assignments,
+  rider management, trips, incidents, fuel and maintenance records, and
+  a live fleet map showing reported vehicle positions and freshness.
+- Platform: responsive interface, English and Burmese translations,
+  REST API with JWT authentication and role-based authorization.
+- AI assistant: a role-aware assistant available to authenticated users,
+  with school data scoped to the user's role (admin, teacher, student,
+  parent, or driver).
+
+Technology:
+- Client: React 18, TypeScript, Vite, Redux Toolkit, TanStack React Query,
+  React Router, TailwindCSS, Radix/shadcn UI, Socket.IO client, Leaflet,
+  Recharts, GSAP, i18next.
+- Server: Node.js, Express 4, TypeScript, Prisma ORM, MongoDB, JWT,
+  bcrypt, Socket.IO, multer, morgan.
+
+Current status:
+ConnectED is an independent project developed by a university student
+under the planned brand name IT Lens. It is in development and not yet
+commercially available. It is currently single-tenant: one deployment per
+school, with no shared multi-school isolation yet. Several production,
+security, and legal items are still pending; the repository documents
+these openly.
+
+================================================================
+3. BENEFITS
+================================================================
+
+1. One connected system instead of scattered tools
+   Student, staff, attendance, academic, communication, and transport
+   information can live in one place instead of spreadsheets, paper
+   registers, chat groups, and separate applications.
+
+2. A workspace built for each role
+   Administrators, teachers, students, parents, and drivers each get a
+   dashboard and permissions suited to their responsibilities, reducing
+   clutter and unnecessary access.
+
+3. Clearer school communication
+   Announcements, events, notifications, and direct messaging are kept
+   inside the platform, so important information is less likely to get
+   lost across different channels.
+
+4. Better academic visibility
+   Timetables, attendance, assignments, exams, and results are recorded
+   and viewable in one system, giving staff and families a clearer
+   picture of student progress.
+
+5. Transportation oversight
+   Schools can manage buses, routes, stops, riders, trips, incidents,
+   fuel, and maintenance in the same platform, with a fleet map that
+   shows reported positions and how fresh they are.
+
+6. Realtime updates
+   Messaging, notifications, fleet activity, and account events can update
+   without manually refreshing the page.
+
+7. Bilingual access
+   The interface includes English and Burmese translations, which helps
+   schools serve staff and families in their preferred language.
+
+8. Flexible hosting
+   Schools can choose a vendor-hosted deployment (recommended for smaller
+   schools) or a school-hosted deployment, depending on their resources
+   and data preferences.
+
+9. Role-aware AI assistance
+   The built-in assistant can help users with school-related tasks while
+   limiting data to what their role is allowed to see. Its answers are
+   suggestions and are never sent or applied automatically.
+
+10. Lower manual workload
+    Centralized records and workflows reduce repeated data entry and the
+    time spent coordinating routine academic and administrative tasks.
+
+Note: these are the intended benefits of the platform. They are not
+claims of measured results, uptime, accuracy, or compliance.
+
+================================================================
+4. FUTURE FUNCTIONS
+================================================================
+
+The project documentation describes the following future or pending work.
+These items are planned, proposed, or identified as gaps; they are not
+all implemented and do not form an officially committed roadmap.
+
+1. Multi-school (multi-tenant) support
+   Add a school/organization identity, tenant-aware authentication, and
+   scoped queries so one deployment can safely serve multiple schools.
+   This is a blocker for selling to multiple schools in one deployment.
+
+2. Production hardening
+   Private/authenticated file uploads, stronger upload validation, sign-in
+   rate limiting, monitoring and alerting, backups with tested restore,
+   centralized logging, HTTPS, and stricter error handling.
+
+3. Automated testing and safer releases
+   A proper automated test suite, dependency vulnerability scanning in CI,
+   versioned database migrations instead of schema push, a non-destructive
+   production bootstrap, staging environments, and a tested rollback plan.
+
+4. License management and billing (proposal only)
+   A license/entitlement model for seats, campuses, and terms, with
+   graceful expiry, offline-first verification, audit logging, and a
+   guarantee that a school can always read and export its own data.
+   Payment processing is a separate, not-yet-started project.
+
+5. Live transport improvements
+   The fleet map currently depends on real location data and uses a demo
+   simulator in development. Future work could improve real device
+   reporting, position freshness handling, and route/trip visibility.
+   Accuracy and arrival-time guarantees are not provided.
+
+6. Commercial service offerings
+   Product demonstrations, school-specific needs assessments, installation
+   and deployment, customization and integrations, training and onboarding,
+   and ongoing support and maintenance.
+
+7. Platform and compliance work
+   Self-hosted fonts, a map tile provider suitable for commercial volume,
+   reviewed third-party licensing, legal review of the license, terms,
+   and privacy documents, and resolution of ownership/brand asset questions.
+
+8. Possible product extensions
+   Offline/PWA support is mentioned but unverified. Further academic,
+   communication, reporting, and transport features may be added as the
+   product develops.
+
+================================================================
+5. IMPORTANT CURRENT LIMITATIONS
+================================================================
+
+- Single-tenant only: no school/organization isolation yet.
+- Not production-hardened: uploaded files are currently public, and rate
+  limiting, monitoring, and backup tooling are not in place.
+- No complete automated test suite.
+- Database schema uses "db push" rather than versioned migrations.
+- Live bus map depends on real location data; the development simulator
+  fakes movement and must be disabled in production.
+- Legal and commercial documents are drafts and have not been reviewed by
+  a lawyer.
+- Some third-party assets and dependencies still need licensing review.
+- The product is not yet commercially available.
+
+================================================================
+END OF SUMMARY
+================================================================

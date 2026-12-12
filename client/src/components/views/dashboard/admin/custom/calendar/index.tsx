@@ -1,52 +1,31 @@
-import React, { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import React, { useState } from "react";
 
-import { Card } from "@/components/ui/card";
+import { GlassCard } from "@/components/ui/glass/GlassCard";
 import { Calendar } from "@/components/ui/calendar";
 
+/**
+ * Realtime admin calendar.
+ *
+ * Selection lives in component state only — it is deliberately not written
+ * to the URL, so changing days never navigates or adds a `?date=` entry.
+ */
 const CalendarComponent: React.FC<{loading:boolean}> = ({loading}) => {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [date, setDate] = useState<Date | undefined>(new Date());
-
-  useEffect(() => {
-    const dateString = searchParams.get("date");
-    if (dateString) {
-      const parsedDate = new Date(dateString);
-      if (!isNaN(parsedDate.getTime())) {
-        setDate(parsedDate);
-      }
-    } else {
-      setDate(new Date());
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
-
-  useEffect(() => {
-    if (date) {
-      setSearchParams((prev) => {
-        const newParams = new URLSearchParams(prev);
-        newParams.set("date", date.toISOString().split("T")[0]); 
-        return newParams;
-      });
-    }
-  }, [date, setSearchParams]);
+  const [date, setDate] = useState<Date | undefined>(() => new Date());
 
   return (
-    <Card>
-      {/* <CardTitle className='text-lg font-semibold mb-2'>
-        {t("admin_dashboard.calendar", "Calendar")}
-      </CardTitle> */}
+    <GlassCard padding="none">
       <Calendar
         mode='single'
         selected={date}
         onSelect={setDate}
-        className='rounded-md border flex justify-center'
+        defaultMonth={date}
+        className='flex justify-center'
         captionLayout='dropdown-buttons'
         fromYear={1980}
         toYear={new Date().getFullYear() + 10}
         disabled={loading}
       />
-    </Card>
+    </GlassCard>
   );
 };
 

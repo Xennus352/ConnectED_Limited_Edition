@@ -14,6 +14,8 @@ interface IInitialValues {
   lesson: string;
   startTime: string;
   endTime: string;
+  totalMarks: number;
+  weight: number;
 }
 
 const initialExamValues: IInitialValues = {
@@ -21,6 +23,8 @@ const initialExamValues: IInitialValues = {
   lesson: "",
   startTime: "",
   endTime: "",
+  totalMarks: 100,
+  weight: 100,
 };
 
 const useExamFormFeatures = () => {
@@ -52,6 +56,8 @@ const useExamFormFeatures = () => {
         lesson: examData.lesson._id || "",
         startTime: examData.startTime || "",
         endTime: examData.endTime || "",
+        totalMarks: Number(examData.totalMarks ?? 100),
+        weight: Number(examData.weight ?? 100),
       });
     } else {
       setInitialValues(initialExamValues);
@@ -66,7 +72,11 @@ const useExamFormFeatures = () => {
     try {
       setState({ loading: true, error: null });
 
-      const payload = { ...values };
+      const payload = {
+        ...values,
+        totalMarks: Number(values.totalMarks),
+        weight: Number(values.weight),
+      };
 
       if (modalType === "exam") {
         const mutation = actionType === "add" ? createExam : updateExam;

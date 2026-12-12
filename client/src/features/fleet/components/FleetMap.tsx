@@ -87,7 +87,7 @@ const FleetMap: React.FC<FleetMapProps> = ({
 
       {/* Tiny tiled-map credit — replaces the hidden Leaflet attribution control
           so the OpenStreetMap tile licence stays satisfied. */}
-      <span className='pointer-events-none absolute bottom-1 left-1/2 z-[1000] -translate-x-1/2 whitespace-nowrap rounded-full bg-black/50 px-2.5 py-0.5 text-[10px] font-medium text-white/80'>
+      <span className='pointer-events-none absolute bottom-1 left-1/2 z-[1000] -translate-x-1/2 whitespace-nowrap rounded-full bg-black/50 px-2.5 py-0.5 text-[12px] font-medium text-white/80'>
         © OpenStreetMap contributors
       </span>
 

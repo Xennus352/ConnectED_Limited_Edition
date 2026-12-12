@@ -35,6 +35,14 @@ export const useExamService = () => {
     return searchParams.get("lesson") || "all";
   }, [searchParams]);
 
+  const getClass = useCallback(() => {
+    return searchParams.get("class") || "all";
+  }, [searchParams]);
+
+  const getSubject = useCallback(() => {
+    return searchParams.get("subject") || "all";
+  }, [searchParams]);
+
   useEffect(() => {
     const newSearchParams = new URLSearchParams(searchParams);
 
@@ -50,6 +58,8 @@ export const useExamService = () => {
     page?: number;
     search?: string;
     lesson?: string;
+    class?: string;
+    subject?: string;
     childId?: string;
   } = {
     limit: getLimit(),
@@ -64,6 +74,16 @@ export const useExamService = () => {
   const lesson = getLesson();
   if (lesson) {
     params.lesson = lesson;
+  }
+
+  const className = getClass();
+  if (className && className !== "all") {
+    params.class = className;
+  }
+
+  const subjectName = getSubject();
+  if (subjectName && subjectName !== "all") {
+    params.subject = subjectName;
   }
 
   const childId = searchParams.get("childId");

@@ -240,8 +240,8 @@ const presentBus = (
       : null,
     driver: bus.driver ?? null,
     studentCount: scope.ownStudentIds.length ? scopedAssignments.length : assignments.length,
-    // Names are role-gated: parents only ever get their own children, and a
-    // driver (who may not see student information at all) gets an empty list.
+    // Names are role-gated: parents only ever get their own children, while
+    // drivers see riders assigned to their own bus.
     // `pickupStopId` lets the map name the riders waiting at each stop.
     students: scope.seesStudentNames
       ? scopedAssignments.map((assignment) => ({
@@ -428,7 +428,7 @@ export const getDriverBus = async (req: Request, res: Response) => {
         ...busInclude,
         studentAssignments: {
           where: { isActive: true },
-          select: { studentId: true, student: { select: { id: true, fullName: true } } },
+          select: { studentId: true, pickupStopId: true, dropoffStopId: true, student: { select: { id: true, fullName: true, profilePhoto: true } } },
         },
       },
     }),
@@ -441,7 +441,7 @@ export const getDriverBus = async (req: Request, res: Response) => {
       ? {
           ...presentBus(bus as unknown as RawBus, {
             busIds: [bus.id],
-            seesStudentNames: false,
+            seesStudentNames: true,
             ownStudentIds: [],
           }),
           driver: { id: driver.id, fullName: driver.fullName },

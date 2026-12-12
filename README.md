@@ -146,7 +146,7 @@ exist and are wired; it does not mean every path was exhaustively tested
 | Live bus map | Partially implemented — depends on real location data; a **demo simulator** fakes movement in development |
 | Multi-school (multi-tenant) isolation | **Not implemented** — one deployment per school today (see below) |
 | Billing / payments / license enforcement | Not implemented (see `docs/LICENSE_ENFORCEMENT_PROPOSAL.md`) |
-| Automated test suite | Not present |
+| Automated test suite | Limited (AI role-policy tests; no prior full integration suite) |
 | Production hardening (uploads, rate limiting, monitoring, backups) | Partial / planned — see `docs/PRODUCTION_READINESS_CHECKLIST.md` |
 
 ---
@@ -229,6 +229,47 @@ ConnectED is a pnpm monorepo with two workspaces.
 
 > Note: there is **no Next.js** in this product. The runtime stack is
 > React + Vite + Express + Prisma + MongoDB.
+
+## Role-based AI assistant
+
+The authenticated AI assistant uses the official `groq-sdk` package on the
+server. To enable it, copy `server/.env.example` to `server/.env`, set a newly
+rotated `GROQ_API_KEY`, and configure `GROQ_MODEL` if you need a different
+Groq-supported model. The default is `openai/gpt-oss-120b`. **Never put the
+Groq key in `client/.env`, Vite variables, source control, or browser code.**
+The assistant returns a clear configuration error when the server key is
+missing; it does not return a simulated answer.
+
+The shared `/ai` page is available to Super Admin, Admin, Teacher, Student,
+Parent, and Driver. The API exposes authenticated `GET /api/ai/capabilities`
+and streaming `POST /api/ai/chat` endpoints. The request role and user identity
+come only from the verified server token and database account. The feature
+registry rejects tasks not available to that role. Read-only school context is
+queried server-side: administrators receive aggregate, single-school counts;
+teachers are scoped through their assigned classes; students receive their own
+records and class-visible communications; parents receive records only for
+students linked through `Student.parentId`; and drivers receive their assigned
+bus/route/trip context without passenger names. There are no model tools for
+arbitrary SQL or mutations.
+
+Conversation history exists only in the current browser page state and is sent
+with follow-up requests (last eight turns). The server does not persist message
+content. It logs request metadata and token counts when Groq supplies them,
+without prompts or responses. The configurable default limit is 10 requests
+per authenticated user per minute per server process; configure
+`AI_REQUESTS_PER_MINUTE`, `AI_MAX_INPUT_CHARS`, and `AI_MAX_OUTPUT_TOKENS` as
+needed. Deployments with multiple API instances should use a shared rate-limit
+store before relying on a global quota. AI responses are suggestions; drafts
+are never sent or applied automatically.
+
+School records included in an AI request are transmitted to Groq for inference.
+Review the provider's current data-handling terms and your school's privacy
+requirements before enabling the feature with real student data. This project
+currently has one-school-per-deployment data architecture, not tenant IDs, and
+has no durable AI audit or conversation store. The schema also has no explicit
+result publication field; the assistant only sees results already readable
+under the existing student/parent query scope. File extraction and automatic
+announcement/message sending are not implemented.
 
 ---
 

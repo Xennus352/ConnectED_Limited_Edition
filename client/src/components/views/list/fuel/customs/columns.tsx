@@ -12,6 +12,10 @@ import { setFleetFormModal } from "@/store/slices/fleet-form-modal";
 import { IFuelRecord } from "@/interfaces/transport";
 import FleetRowActions from "@/components/views/list/shared/fleet-row-actions";
 import { DateText, MoneyText } from "@/components/views/list/shared/fleet-badges";
+import { CURRENCY_PREFIX, FUEL_GRADE_OPTIONS } from "@/constants/transport";
+
+const fuelGradeLabel = (value?: string | null) =>
+  FUEL_GRADE_OPTIONS.find((grade) => grade.value === value)?.label || "—";
 
 const useFuelColumns = () => {
   const { t } = useTranslation();
@@ -56,18 +60,29 @@ const useFuelColumns = () => {
       ),
     },
     {
+      accessorKey: "fuelGrade",
+      header: ({ column }) => <ColumnHeader column={column} title='fuel_grade' />,
+      cell: ({ row }) => (
+        <div>{fuelGradeLabel(row.original.fuelGrade)}</div>
+      ),
+    },
+    {
       accessorKey: "pricePerLiter",
       header: ({ column }) => (
         <ColumnHeader column={column} title='fuel_pricePerLiter' />
       ),
-      cell: ({ row }) => <MoneyText value={row.original.pricePerLiter} prefix='$ ' />,
+      cell: ({ row }) => (
+        <MoneyText value={row.original.pricePerLiter} prefix={CURRENCY_PREFIX} />
+      ),
     },
     {
       accessorKey: "totalCost",
       header: ({ column }) => (
         <ColumnHeader column={column} title='fuel_totalCost' />
       ),
-      cell: ({ row }) => <MoneyText value={row.original.totalCost} prefix='$ ' />,
+      cell: ({ row }) => (
+        <MoneyText value={row.original.totalCost} prefix={CURRENCY_PREFIX} />
+      ),
     },
     {
       accessorKey: "station",

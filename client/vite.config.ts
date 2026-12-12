@@ -9,6 +9,10 @@ export default defineConfig({
     // the canonical port so the API's CORS allow-list matches.
     host: true,
     port: 5173,
+    proxy: {
+      "/api": { target: "http://localhost:8000", changeOrigin: true },
+      "/socket.io": { target: "http://localhost:8000", ws: true },
+    },
   },
   resolve: {
     alias: {

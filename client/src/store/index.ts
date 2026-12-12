@@ -6,13 +6,13 @@ import {
   classFormModal,
   eventFormModal,
   lessonFormModal,
-  resultFormModal,
   subjectFormModal,
   assignmentFormModal,
   announcementFormModal,
   bookDetailsModal,
   roomFormModal,
   fleetFormModal,
+  auth,
 } from "./slices";
 
 export const store = configureStore({
@@ -23,13 +23,13 @@ export const store = configureStore({
     eventFormModal,
     classFormModal,
     lessonFormModal,
-    resultFormModal,
     subjectFormModal,
     bookDetailsModal,
     assignmentFormModal,
     announcementFormModal,
     roomFormModal,
     fleetFormModal,
+    auth,
   },
 });
 
