@@ -158,20 +158,19 @@ export default function AuthPage() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-gradient-to-r from-emerald-500/5 to-transparent blur-3xl animate-breathe" />
       </div>
 
+      {/* Top utilities - desktop only; fixed so it never becomes a layout column */}
+      <div className="hidden lg:flex fixed right-6 top-5 z-30 items-center gap-2">
+        <LanguageToggle />
+        <Theme />
+      </div>
+
       <div className="auth-shell-inner">
-        {/* Top utilities bar - desktop only */}
-        <div className="hidden lg:flex lg:justify-end lg:pr-8 lg:pt-4">
-          <div className="flex items-center gap-2">
-            <LanguageToggle />
-            <Theme />
-          </div>
-        </div>
         {/* Left Brand Panel - Hidden on mobile, shown on desktop */}
         <aside className="hidden lg:flex lg:w-1/2 auth-brand-panel relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-emerald-900/30 via-teal-900/20 to-transparent" />
           <div className="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-5" />
           
-          <div className="relative z-10 flex flex-col h-full p-12 lg:p-20 justify-between">
+          <div className="relative z-10 flex flex-col h-full p-8 xl:p-12 justify-between">
             {/* Top brand */}
             <div className="flex items-center gap-3">
               <div className="relative">
@@ -185,76 +184,75 @@ export default function AuthPage() {
 
             {/* Center content */}
             <div className="flex-1 flex flex-col justify-center max-w-xl mx-auto text-center">
-              <h1 className="text-5xl lg:text-6xl font-bold tracking-tight text-white leading-tight mb-6">
+              <h1 className="text-4xl xl:text-5xl font-bold tracking-tight text-white leading-tight mb-4">
                 School Management
                 <br />
                 <span className="bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-200 bg-clip-text text-transparent">
                   Redefined
                 </span>
               </h1>
-              <p className="text-lg lg:text-xl text-emerald-100/80 leading-relaxed mb-10 max-w-lg mx-auto">
-                A premium platform for modern education. Streamline academics, transport, and communication with elegant design and powerful features.
+              <p className="text-base xl:text-lg text-emerald-100/80 leading-relaxed mb-6 max-w-md mx-auto">
+                A premium platform for modern education — academics, transport and communication in one place.
               </p>
 
               {/* Feature highlights */}
-              <div className="grid grid-cols-2 gap-4 mb-12">
-                <div className="glass-subtle p-4 rounded-xl border border-white/10 backdrop-blur-sm text-left group hover:border-emerald-400/30 transition-colors">
-                  <div className="size-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+              <div className="auth-feature-grid grid grid-cols-2 gap-3 mb-8">
+                <div className="glass-subtle p-3 rounded-xl border border-white/10 backdrop-blur-sm text-left group hover:border-emerald-400/30 transition-colors">
+                  <div className="size-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                     <FiUsers className="size-5 text-white" />
                   </div>
                   <h3 className="font-semibold text-white">User Management</h3>
-                  <p className="text-sm text-emerald-100/60 mt-1">Admins, teachers, students, parents & drivers</p>
+                  <p className="text-xs text-emerald-100/60 mt-1">Admins, teachers, students, parents & drivers</p>
                 </div>
-                <div className="glass-subtle p-4 rounded-xl border border-white/10 backdrop-blur-sm text-left group hover:border-emerald-400/30 transition-colors">
-                  <div className="size-10 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-500 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                <div className="glass-subtle p-3 rounded-xl border border-white/10 backdrop-blur-sm text-left group hover:border-emerald-400/30 transition-colors">
+                  <div className="size-8 rounded-lg bg-gradient-to-br from-teal-500 to-cyan-500 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                     <FiAward className="size-5 text-white" />
                   </div>
                   <h3 className="font-semibold text-white">Academics</h3>
-                  <p className="text-sm text-emerald-100/60 mt-1">Lessons, exams, assignments & results</p>
+                  <p className="text-xs text-emerald-100/60 mt-1">Lessons, exams, assignments & results</p>
                 </div>
-                <div className="glass-subtle p-4 rounded-xl border border-white/10 backdrop-blur-sm text-left group hover:border-emerald-400/30 transition-colors">
-                  <div className="size-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                <div className="glass-subtle p-3 rounded-xl border border-white/10 backdrop-blur-sm text-left group hover:border-emerald-400/30 transition-colors">
+                  <div className="size-8 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                     <FiTruck className="size-5 text-white" />
                   </div>
                   <h3 className="font-semibold text-white">Transport</h3>
-                  <p className="text-sm text-emerald-100/60 mt-1">Live bus tracking & route management</p>
+                  <p className="text-xs text-emerald-100/60 mt-1">Live bus tracking & route management</p>
                 </div>
-                <div className="glass-subtle p-4 rounded-xl border border-white/10 backdrop-blur-sm text-left group hover:border-emerald-400/30 transition-colors">
-                  <div className="size-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                <div className="glass-subtle p-3 rounded-xl border border-white/10 backdrop-blur-sm text-left group hover:border-emerald-400/30 transition-colors">
+                  <div className="size-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                     <FiShield className="size-5 text-white" />
                   </div>
                   <h3 className="font-semibold text-white">Security</h3>
-                  <p className="text-sm text-emerald-100/60 mt-1">Role-based access & audit trails</p>
+                  <p className="text-xs text-emerald-100/60 mt-1">Role-based access & audit trails</p>
                 </div>
               </div>
 
               {/* Stats */}
-              <div className="flex flex-wrap justify-center gap-8 text-center">
+              <div className="flex flex-wrap justify-center gap-6 text-center">
                 <div>
-                  <div className="text-3xl lg:text-4xl font-bold text-white">500+</div>
-                  <div className="text-sm text-emerald-100/60">Active Users</div>
+                  <div className="text-2xl xl:text-3xl font-bold text-white">500+</div>
+                  <div className="text-xs text-emerald-100/60">Active Users</div>
                 </div>
                 <div>
-                  <div className="text-3xl lg:text-4xl font-bold text-white">50+</div>
-                  <div className="text-sm text-emerald-100/60">Classrooms</div>
+                  <div className="text-2xl xl:text-3xl font-bold text-white">50+</div>
+                  <div className="text-xs text-emerald-100/60">Classrooms</div>
                 </div>
                 <div>
-                  <div className="text-3xl lg:text-4xl font-bold text-white">99.9%</div>
-                  <div className="text-sm text-emerald-100/60">Uptime</div>
+                  <div className="text-2xl xl:text-3xl font-bold text-white">99.9%</div>
+                  <div className="text-xs text-emerald-100/60">Uptime</div>
                 </div>
               </div>
             </div>
 
             {/* Bottom attribution */}
-            <div className="text-center text-emerald-100/40 text-sm">
-              <p>Taungoo Education Complex · Bago Region, Myanmar</p>
-              <p className="mt-1">Built with care for modern education</p>
+            <div className="text-center text-emerald-100/40 text-xs">
+              Taungoo Education Complex · Bago Region, Myanmar
             </div>
           </div>
         </aside>
 
         {/* Right Form Panel */}
-        <div className="w-full lg:w-1/2 auth-form-side flex items-center justify-center p-6 lg:p-12 min-h-[100dvh]">
+        <div className="w-full lg:w-1/2 auth-form-side flex items-center justify-center p-6 lg:p-12">
           <div className="w-full max-w-md">
             {/* Mobile brand header */}
             <div className="lg:hidden flex items-center justify-between mb-8">
@@ -269,14 +267,8 @@ export default function AuthPage() {
             </div>
 
             {/* Desktop brand header */}
-            <div className="hidden lg:flex lg:items-center lg:gap-2.5 lg:mb-8">
-              <div className="size-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-500/30">
-                <FiAward className="size-6 text-white" />
-              </div>
-              <span className="text-xl font-bold tracking-tight text-foreground">ConnectED</span>
-            </div>
 
-            <div className="mb-8 text-center">
+            <div className="mb-6 text-center">
               <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-foreground">
                 Welcome back
               </h1>
@@ -285,8 +277,8 @@ export default function AuthPage() {
               </p>
             </div>
 
-            {/* Demo Accounts Panel */}
-            <div className="mb-6">
+            {/* Demo Accounts Panel — overlays so it never grows the page */}
+            <div className="relative mb-6">
               <button
                 type="button"
                 onClick={() => setShowDemoPanel(!showDemoPanel)}
@@ -306,8 +298,15 @@ export default function AuthPage() {
               </button>
 
               {showDemoPanel && (
-                <div className="mt-4 space-y-2 animate-slide-up" style={{ animationDelay: '100ms' }}>
-                  {demoAccounts.map((account) => (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Close demo accounts"
+                    className="fixed inset-0 z-10 cursor-default"
+                    onClick={() => setShowDemoPanel(false)}
+                  />
+                  <div className="absolute left-0 right-0 top-full z-20 mt-2 max-h-[19rem] space-y-2 overflow-y-auto rounded-2xl border border-white/15 bg-[hsl(var(--glass-bg-strong))] p-2 shadow-2xl shadow-black/20 backdrop-blur-xl animate-slide-up">
+                    {demoAccounts.map((account) => (
                     <button
                       key={account.role}
                       type="button"
@@ -331,7 +330,8 @@ export default function AuthPage() {
                       <FiArrowRight className="size-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                     </button>
                   ))}
-                </div>
+                  </div>
+                </>
               )}
             </div>
 
@@ -488,21 +488,6 @@ export default function AuthPage() {
                 <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full animate-[shine_2s_infinite]" />
               </Button>
             </form>
-
-            <p className="mt-8 text-center text-xs text-muted-foreground">
-              ConnectED School Management Platform
-            </p>
-
-            <div className="mt-6 pt-6 border-t border-white/10 text-center text-xs text-muted-foreground">
-              <p className="font-medium text-foreground mb-2">Demo Credentials Reference</p>
-              <div className="grid grid-cols-2 gap-2 text-left">
-                {demoAccounts.map((account) => (
-                  <div key={account.role} className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 transition-colors">
-                    <span className="font-mono text-[10px] text-emerald-400">{account.email}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
           </div>
         </div>
       </div>

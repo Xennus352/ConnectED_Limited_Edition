@@ -15,7 +15,6 @@ import {
   FileText,
   GraduationCap,
   MessageSquare,
-  PlusCircle,
   School,
   ShieldCheck,
 } from "lucide-react";
@@ -32,11 +31,9 @@ import { IExam } from "@/interfaces/exam";
 import { IAssignment } from "@/interfaces/assignment";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CountUp } from "@/components/ui/count-up";
+import CountUp from "@/components/ui/count-up";
 import { GlassCard } from "@/components/ui/glass/GlassCard";
-import { LiquidOrb } from "@/components/ui/glass/LiquidOrb";
 import { TiltCard } from "@/components/ui/glass/TiltCard";
-import { Button } from "@/components/ui/button";
 
 const WEEKDAY_INDEX: Record<string, number> = {
   SUNDAY: 0,

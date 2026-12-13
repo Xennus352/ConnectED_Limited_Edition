@@ -1,5 +1,4 @@
 import React from "react";
-import { LiquidOrb } from "@/components/ui/glass/LiquidOrb";
 import { Link } from "react-router-dom";
 import useAuthUser from "react-auth-kit/hooks/useAuthUser";
 import { useTranslation } from "react-i18next";
@@ -34,8 +33,7 @@ import { DashboardSkeleton, TripCardsSkeleton } from "@/components/views/driver/
 import { buildDriverAlerts } from "@/components/views/driver/alerts";
 import { IncidentReportDialog } from "@/components/views/driver/incident-report";
 import type { RouteProgress } from "@/lib/driver-geo";
-import { CountUp } from "@/components/ui/count-up";
-import { GlassCard } from "@/components/ui/glass/GlassCard";
+import CountUp from "@/components/ui/count-up";
 import { TiltCard } from "@/components/ui/glass/TiltCard";
 
 const greeting = (hour: number): string =>

@@ -1,28 +1,9 @@
 [build]
-  builder = "nixpacks"
-  buildCommand = "pnpm install && pnpm build"
-  watchPaths = ["client/src", "server/src"]
+  builder = "DOCKERFILE"
+  dockerfilePath = "Dockerfile"
 
 [deploy]
-  startCommand = "pnpm --filter ./server start"
   healthcheckPath = "/api/health"
-  healthcheckTimeout = 120
-
-[[services]]
-  name = "server"
-  source = "."
-  [services.env]
-    NODE_ENV = "production"
-    DATABASE_URL = "${MongoDB.DATABASE_URL}"
-    GROQ_MODEL = "openai/gpt-oss-120b"
-    JWT_SECRET = "${JWT_SECRET}"
-    CLIENT_ORIGINS = "https://connect-ed-production.up.railway.app"
-    PUBLIC_URL = "https://connect-ed-production.up.railway.app"
-    AI_REQUESTS_PER_MINUTE = "10"
-    AI_MAX_INPUT_CHARS = "4000"
-    AI_MAX_OUTPUT_TOKENS = "1200"
-    FLEET_SIMULATION_ENABLED = "false"
-
-[[databases]]
-  name = "mongodb"
-  plan = "mongodb-dev-v2"
+  healthcheckTimeout = 300
+  restartPolicyType = "ON_FAILURE"
+  restartPolicyMaxRetries = 3

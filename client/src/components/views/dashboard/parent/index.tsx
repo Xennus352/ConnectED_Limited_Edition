@@ -20,9 +20,8 @@ import { useExamService } from "@/services/exams";
 import { useAssignmentService } from "@/services/assignments";
 import { useAttendancesService } from "@/services/attendances";
 import { GlassCard } from "@/components/ui/glass/GlassCard";
-import { LiquidOrb } from "@/components/ui/glass/LiquidOrb";
 import { TiltCard } from "@/components/ui/glass/TiltCard";
-import { CountUp } from "@/components/ui/count-up";
+import CountUp from "@/components/ui/count-up";
 import { Button } from "@/components/ui/button";
 
 const dateLabel = (value?: string | Date) => {
@@ -274,7 +273,7 @@ const ParentDashboard: React.FC = () => {
                         <p className="text-xs text-muted-foreground">{dateLabel(attendance.date)}</p>
                       </div>
                     </div>
-                    <span className="shrink-0 text-xs font-medium capitalize {attendance.present ? "text-emerald-600" : "text-rose-600"}">
+                    <span className={`shrink-0 text-xs font-medium capitalize ${attendance.present ? "text-emerald-600" : "text-rose-600"}`}>
                       {attendance.present ? (attendance.late ? "Late" : "Present") : "Absent"}
                     </span>
                   </li>

@@ -1112,3 +1112,29 @@
     }
   }
 }
+
+/* ---------- Sign-in: fit one screen on desktop ---------- */
+@media (min-width: 1024px) {
+  .auth-shell {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .auth-shell-inner {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .auth-form-side {
+    height: 100%;
+    min-height: 0;
+  }
+}
+
+/* Short laptops: hide the feature cards so the brand panel still fits */
+@media (min-width: 1024px) and (max-height: 850px) {
+  .auth-feature-grid {
+    display: none;
+  }
+}

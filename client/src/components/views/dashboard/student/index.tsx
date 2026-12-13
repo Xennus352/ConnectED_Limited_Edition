@@ -5,7 +5,6 @@ import {
   Award,
   BookOpen,
   CalendarDays,
-  Clock3,
   MapPin,
   UserRound,
   ShieldCheck,
@@ -14,9 +13,8 @@ import { motion } from "framer-motion";
 
 import useAxiosInstance from "@/api";
 import { GlassCard, GlassCardTitle } from "@/components/ui/glass/GlassCard";
-import { LiquidOrb } from "@/components/ui/glass/LiquidOrb";
 import { TiltCard } from "@/components/ui/glass/TiltCard";
-import { CountUp } from "@/components/ui/count-up";
+import CountUp from "@/components/ui/count-up";
 import { Button } from "@/components/ui/button";
 import useAuthUser from "react-auth-kit/hooks/useAuthUser";
 import type { TUser } from "@/interfaces/user";
@@ -117,7 +115,7 @@ const StudentDashboard = () => {
 
       {/* KPI Cards --------------------------------------------------------- */}
       <section aria-label={t("student_portal.quick_stats", "Quick statistics")} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map(({ title, value }, index) => (
+        {stats.map(({ title, value, icon: Icon, bg, accent }, index) => (
           <motion.div
             key={title}
             initial={{ opacity: 0, y: 20 }}
@@ -128,8 +126,8 @@ const StudentDashboard = () => {
             <TiltCard intensity={3} lift={2} glare={false} className="h-full">
               <div className="glass-strong flex h-full flex-col justify-between p-5 sm:p-6 rounded-[22px]">
                 <div className="flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl {stats.find(s => s.title === title)?.bg} {stats.find(s => s.title === title)?.accent}">
-                    {stats.find(s => s.title === title)?.icon}
+                  <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${bg} ${accent}`}>
+                    <Icon className="size-5" />
                   </div>
                   <ShieldCheck className="h-4 w-4 text-muted-foreground" />
                 </div>
