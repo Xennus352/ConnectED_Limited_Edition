@@ -584,27 +584,28 @@
   .mobile-role-nav {
     position: fixed;
     bottom: env(safe-area-inset-bottom);
-    left: 0;
-    right: 0;
-    width: 100%;
-    max-width: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    right: auto;
+    width: auto;
+    max-width: calc(100% - 24px);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    height: 70px;
-    padding: 10px calc(max(12px, env(safe-area-inset-right))) calc(max(10px, env(safe-area-inset-bottom))) calc(max(12px, env(safe-area-inset-left)));
+    height: 56px;
+    padding: 6px 12px;
     margin: 0;
-    border: 1px solid hsl(var(--glass-border-strong));
-    border-top: 1px solid hsl(var(--glass-border-strong) / 0.5);
+    border: none;
     background:
       linear-gradient(150deg, hsl(0 0% 100% / 0.24), transparent 50%),
       hsl(var(--glass-bg-strong));
     box-shadow:
       inset 0 1px 0 hsl(0 0% 100% / 0.5),
-      0 -24px 60px -20px hsl(220 40% 10% / 0.35),
-      0 -8px 18px -10px hsl(220 40% 10% / 0.2);
+      0 24px 60px -20px hsl(220 40% 10% / 0.35),
+      0 8px 18px -10px hsl(220 40% 10% / 0.2);
     backdrop-filter: blur(34px) saturate(180%);
     -webkit-backdrop-filter: blur(34px) saturate(180%);
+    border-radius: 9999px;
     z-index: 50;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -618,22 +619,24 @@
     gap: 4px;
     min-width: 0;
     flex: 0 0 auto;
-    width: 64px;
+    width: 56px;
+    height: 56px;
     position: relative;
     text-decoration: none;
     color: hsl(var(--muted-foreground));
+    border-radius: 9999px;
   }
 
   .dark .mobile-role-nav {
     box-shadow:
       inset 0 1px 0 hsl(0 0% 100% / 0.12),
-      0 -24px 60px -18px hsl(0 0% 0% / 0.7);
+      0 24px 60px -18px hsl(0 0% 0% / 0.7);
   }
 
   .mobile-role-nav__item.is-active {
     background:
       radial-gradient(120% 120% at 50% 0%, hsl(var(--accent-primary) / 0.24), hsl(var(--accent-primary) / 0.08));
-    border: 1px solid hsl(var(--accent-primary) / 0.28);
+    border: none;
     box-shadow:
       inset 0 1px 0 hsl(0 0% 100% / 0.4),
       0 8px 20px -10px hsl(var(--accent-primary) / 0.7);
