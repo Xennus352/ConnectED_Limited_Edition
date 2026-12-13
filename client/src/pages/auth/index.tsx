@@ -158,12 +158,14 @@ export default function AuthPage() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-gradient-to-r from-emerald-500/5 to-transparent blur-3xl animate-breathe" />
       </div>
 
-      <div className="auth-utilities">
-        <LanguageToggle />
-        <Theme />
-      </div>
-
       <div className="auth-shell-inner">
+        {/* Top utilities bar - desktop only */}
+        <div className="hidden lg:flex lg:justify-end lg:pr-8 lg:pt-4">
+          <div className="flex items-center gap-2">
+            <LanguageToggle />
+            <Theme />
+          </div>
+        </div>
         {/* Left Brand Panel - Hidden on mobile, shown on desktop */}
         <aside className="hidden lg:flex lg:w-1/2 auth-brand-panel relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-emerald-900/30 via-teal-900/20 to-transparent" />
@@ -256,15 +258,13 @@ export default function AuthPage() {
           <div className="w-full max-w-md">
             {/* Mobile brand header */}
             <div className="lg:hidden flex items-center justify-between mb-8">
-              <div className="flex items-center gap-3">
-                <div className="size-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-500/30">
-                  <FiAward className="size-5 text-white" />
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="size-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-500/30">
+                    <FiAward className="size-5 text-white" />
+                  </div>
+                  <span className="text-xl font-bold tracking-tight text-foreground">ConnectED</span>
                 </div>
-                <span className="text-xl font-bold tracking-tight text-foreground">ConnectED</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <LanguageToggle />
-                <Theme />
               </div>
             </div>
 
