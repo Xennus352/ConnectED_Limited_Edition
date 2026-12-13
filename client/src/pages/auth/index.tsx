@@ -9,7 +9,6 @@ import Theme from "@/components/constants/theme";
 import { useIsland } from "@/components/ui/notifications";
 import { LanguageToggle } from "@/components/ui/glass/navbar/LanguageToggle";
 import { LiquidBackground } from "@/components/ui/glass/LiquidBackground";
-import { LiquidOrb } from "@/components/ui/glass/LiquidOrb";
 import { Button } from "@/components/ui/button";
 
 const validationSchema = Yup.object({
@@ -64,7 +63,6 @@ export default function AuthPage() {
       </div>
 
       <div className="auth-frame relative p-6 sm:p-8">
-        <LiquidOrb className="pointer-events-none absolute -right-10 -top-10 size-32 opacity-75" />
         <div className="relative z-10 mb-6 flex items-center gap-2.5">
           <img
             src="/connected-favicon.png"
