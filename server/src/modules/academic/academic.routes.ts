@@ -355,10 +355,14 @@ export const classesRouter = crudRouter({
         pushScope(where, { id: { in: [] } });
         return;
       }
-      // Teachers see only their assigned classes.
+      // Teachers see only their homeroom classes (where they are Class.teacherId).
+      // Subject assignments do not grant class-list access.
       if (role === "teacher") {
-        const scope = await teacherScope(user.id);
-        pushScope(where, { id: { in: scope.classIds } });
+        const homerooms = await prisma.class.findMany({
+          where: { teacherId: user.id },
+          select: { id: true },
+        });
+        pushScope(where, { id: { in: homerooms.map((k) => k.id) } });
         return;
       }
       // Students see only their own class.
