@@ -604,10 +604,11 @@ router.get("/my-lessons", asyncHandler(async (req, res) => {
   // match records that omit those fields (see `isWithinWindow`).
   const assignments = assignmentRows.filter((row) => isWithinWindow(row.startDate, row.endDate, now));
   const publishedVersions = publishedVersionRows.filter((row) => isWithinWindow(row.effectiveFrom, row.effectiveTo, now));
-  const classIds = [...new Set([teacher.primaryClassId, ...teacher.assignedClassIds, ...homerooms.map(row => row.id)].filter((id): id is string => Boolean(id)))];
-  const scope: any[] = [];
-  if (classIds.length) scope.push({ classId: { in: classIds } });
-  scope.push({ teacherId: teacher.id });
+  // Scope lessons to what the teacher actually teaches: lessons they personally
+  // teach, plus lessons matching their active (class, subject) assignments.
+  // Do NOT widen by `classId` alone — that leaks lessons other teachers teach
+  // in the same class (e.g. a homeroom teacher seeing every subject's lessons).
+  const scope: any[] = [{ teacherId: teacher.id }];
   for (const assignment of assignments) scope.push({ classId: assignment.classId, subjectId: assignment.subjectId });
   const versionedClassIds = [...new Set(publishedVersions.map(version => version.classId))];
   const effectiveVersionIds = publishedVersions.map((version) => version.id);
