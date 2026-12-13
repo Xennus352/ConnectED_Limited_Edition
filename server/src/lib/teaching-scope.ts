@@ -126,6 +126,19 @@ export const scopeHasHomeroom = (
   Boolean(classId && scope.homeroomClassIds.includes(String(classId)));
 
 /**
+ * Prisma `OR` clauses selecting ONLY the lessons a teacher personally teaches
+ * (teacherId match). Does NOT include lessons by other teachers in the same
+ * class-subject pair — use this when you want strict personal ownership.
+ */
+export const teacherPersonalLessonOr = (
+  scope: TeacherScope
+): Record<string, any>[] => {
+  const or: Record<string, any>[] = [];
+  if (scope.teacherId) or.push({ teacherId: scope.teacherId });
+  return or;
+};
+
+/**
  * Prisma `OR` clauses selecting the lessons a teacher may touch: the lessons
  * they personally teach, plus any lesson whose (class, subject) pair they are
  * assigned. Subjects the teacher does not teach in a class are excluded even

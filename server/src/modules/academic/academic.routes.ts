@@ -16,6 +16,8 @@ import {
   assertTeacherPair,
   teacherLessonIds,
   teacherLessonWhere,
+  teacherPersonalLessonIds,
+  teacherPersonalLessonWhere,
   teacherScope,
 } from "../../lib/teaching";
 import { isWithinWindow } from "../../lib/teaching-scope";
@@ -209,15 +211,14 @@ const assertLessonSchedule = async (
   return data;
 };
 
-/** Scope a teacher's list reads to lessons within their assigned class-subject
- * pairs (or lessons they personally teach). */
+/** Scope a teacher's list reads to lessons they personally teach. */
 const scopeLessonsForTeacher = async (
   req: any,
   where: Record<string, any>
 ): Promise<void> => {
   if (req.user?.role !== "teacher") return;
   const scope = await teacherScope(req.user.id);
-  pushScope(where, await teacherLessonWhere(scope));
+  pushScope(where, await teacherPersonalLessonWhere(scope));
 };
 
 const scopeLessonsForParent = async (req: any, where: Record<string, any>) => {
@@ -284,7 +285,7 @@ const scopeByLessonForTeacher = async (
 ): Promise<void> => {
   if (req.user?.role !== "teacher") return;
   const scope = await teacherScope(req.user.id);
-  const lessonIds = await teacherLessonIds(scope);
+  const lessonIds = await teacherPersonalLessonIds(scope);
   pushScope(where, { lessonId: { in: lessonIds } });
 };
 

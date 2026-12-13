@@ -13,6 +13,7 @@ import {
   scopeHasPair,
   teacherAttendanceOr,
   teacherLessonOr,
+  teacherPersonalLessonOr,
 } from "./teaching-scope";
 
 export * from "./teaching-scope";
@@ -74,6 +75,27 @@ export const teacherLessonWhere = async (
 ): Promise<Record<string, any>> => {
   const or = teacherLessonOr(scope);
   return or.length ? { OR: or } : matchesNothing();
+};
+
+/** A Prisma `where` selecting ONLY lessons the teacher personally teaches. */
+export const teacherPersonalLessonWhere = async (
+  scope: TeacherScope
+): Promise<Record<string, any>> => {
+  const or = teacherPersonalLessonOr(scope);
+  return or.length ? { OR: or } : matchesNothing();
+};
+
+/** Lesson ids for lessons the teacher personally teaches. */
+export const teacherPersonalLessonIds = async (
+  scope: TeacherScope
+): Promise<string[]> => {
+  const or = teacherPersonalLessonOr(scope);
+  if (!or.length) return [];
+  const lessons = await prisma.lesson.findMany({
+    where: { OR: or },
+    select: { id: true },
+  });
+  return lessons.map((lesson) => lesson.id);
 };
 
 /** A Prisma `where` for attendance in scope (or nothing). */
