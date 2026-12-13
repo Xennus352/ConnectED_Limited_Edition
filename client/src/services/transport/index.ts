@@ -12,6 +12,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import useAxiosInstance from "@/api";
 import { useToast } from "@/hooks/use-toast";
 import useQueryHandler from "@/hooks/useQueryHandler";
+import useAuthUser from "react-auth-kit/hooks/useAuthUser";
+import type { TUser } from "@/interfaces/user";
 
 /** Read a numeric URL param with a default. */
 const intParam = (params: URLSearchParams, key: string, fallback: number) => {
@@ -634,6 +636,8 @@ export const useReportsService = () => {
 export const useDriverService = () => {
   const $axios = useAxiosInstance();
   const { toast, t, queryClient, onError } = useTransportMutations();
+  const user = useAuthUser<TUser>() as TUser | null;
+  const isDriver = user?.role?.toLowerCase?.() === "driver";
 
   const getMyTrips = useQueryHandler({
     queryKey: ["driver", "trips"],
@@ -642,6 +646,7 @@ export const useDriverService = () => {
       return response?.data;
     },
     staleTime: 15_000,
+    enabled: isDriver,
   });
 
   const getMyBus = useQueryHandler({
@@ -651,6 +656,7 @@ export const useDriverService = () => {
       return response?.data?.data;
     },
     staleTime: 30_000,
+    enabled: isDriver,
   });
 
   const getMyIncidents = useQueryHandler({
@@ -660,6 +666,7 @@ export const useDriverService = () => {
       return response?.data ?? response;
     },
     staleTime: 30_000,
+    enabled: isDriver,
   });
 
   const invalidateMyTrips = () => {
