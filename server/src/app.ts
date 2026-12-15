@@ -157,17 +157,17 @@ export const createApp = () => {
   // and safe-delete overrides (busAdminRouter) are mounted BEFORE their
   // generic CRUD counterparts so they win the route match.
   api.use("/maintenance", fleetAdmins, maintenanceRouter);
-  api.use("/trips", fleetAdmins, tripsAdminRouter);
-  api.use("/trips", fleetAdmins, tripsRouter);
+  api.use("/trips", tripsAdminRouter);
+  api.use("/trips", tripsRouter);
   api.use("/fuel", fleetAdmins, fuelRouter);
   api.use("/incidents", fleetAdmins, incidentsRouter);
   api.use("/reports", fleetAdmins, reportsRouter);
-  api.use("/buses", fleetAdmins, busAdminRouter);
-  api.use("/buses", fleetAdmins, busesRouter);
-  api.use("/routes", fleetAdmins, routesRouter);
-  api.use("/route-stops", fleetAdmins, routeStopsRouter);
-  api.use("/bus-assignments", fleetAdmins, busAssignmentsRouter);
-  api.use("/bus-locations", fleetAdmins, busLocationRouter);
+  api.use("/buses", busAdminRouter);
+  api.use("/buses", busesRouter);
+  api.use("/routes", routesRouter);
+  api.use("/route-stops", routeStopsRouter);
+  api.use("/bus-assignments", busAssignmentsRouter);
+  api.use("/bus-locations", busLocationRouter);
 
   api.use("/academic", academicBrowseRouter);
   api.use("/timetables", timetablesRouter);

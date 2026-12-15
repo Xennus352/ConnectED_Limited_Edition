@@ -7,6 +7,7 @@ import { readFilter } from "../../lib/query";
 import { mapDoc } from "../../lib/serialize";
 import { emitBusStatus, emitTripUpdate } from "../../sockets";
 import { crudRouter } from "../shared/crud";
+import { STAFF_ROLES } from "../../lib/authz";
 import { resolveDriverBusId } from "./fleet";
 import { hasBlockingMaintenance } from "./availability";
 
@@ -394,6 +395,10 @@ export const tripsRouter = crudRouter({
     delete data.status;
     if (mode === "create") data.status = "SCHEDULED";
     return data;
+  },
+  authz: {
+    readRoles: [...STAFF_ROLES, "parent"],
+    writeRoles: ["admin", "super-admin"],
   },
 });
 

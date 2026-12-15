@@ -3,6 +3,7 @@ import { Router, type RequestHandler } from "express";
 import { asyncHandler } from "../../lib/async-handler";
 import { prisma } from "../../config/prisma";
 import { crudRouter } from "../shared/crud";
+import { STAFF_ROLES } from "../../lib/authz";
 import {
   getBusTrack,
   getDriverBus,
@@ -72,6 +73,10 @@ export const busesRouter = crudRouter({
   },
   relationInputs: { route: "routeId", driver: "driverId" },
   beforeWrite: async (data: any) => data,
+  authz: {
+    readRoles: [...STAFF_ROLES, "parent"],
+    writeRoles: ["admin", "super-admin"],
+  },
 });
 
 // Routes
@@ -83,6 +88,10 @@ export const routesRouter = crudRouter({
   },
   searchable: ["name", "startLocation", "endLocation"],
   statusField: false,
+  authz: {
+    readRoles: [...STAFF_ROLES, "parent"],
+    writeRoles: ["admin", "super-admin"],
+  },
 });
 
 // RouteStops
@@ -95,6 +104,10 @@ export const routeStopsRouter = crudRouter({
     if (mode === "create" && data.latitude == null) data.latitude = 0;
     if (mode === "create" && data.longitude == null) data.longitude = 0;
     return data;
+  },
+  authz: {
+    readRoles: [...STAFF_ROLES, "parent"],
+    writeRoles: ["admin", "super-admin"],
   },
 });
 
@@ -113,6 +126,10 @@ export const busAssignmentsRouter = crudRouter({
     student: "studentId",
   },
   searchable: ["id"],
+  authz: {
+    readRoles: [...STAFF_ROLES, "parent"],
+    writeRoles: ["admin", "super-admin"],
+  },
 });
 
 // Location history (read-only for the UI — the live map never queries it)
@@ -120,6 +137,10 @@ export const busLocationRouter = crudRouter({
   delegate: "busLocation",
   relationInputs: { bus: "busId" },
   dateField: "recordedAt",
+  authz: {
+    readRoles: [...STAFF_ROLES, "parent"],
+    writeRoles: ["admin", "super-admin"],
+  },
 });
 
 /** Rejects anything that is not a signed-in driver. */
