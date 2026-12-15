@@ -13,7 +13,7 @@ import type { FleetBus, MapFocus } from "../types";
 /** Taungoo — used only until the server snapshot supplies map config. */
 const FALLBACK_CENTER: [number, number] = [18.94, 96.43];
 const FALLBACK_ZOOM = 13;
-const FALLBACK_TILES = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+const FALLBACK_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const FALLBACK_ATTRIBUTION = "&copy; OpenStreetMap contributors";
 
 interface FleetMapProps {

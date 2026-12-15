@@ -85,7 +85,7 @@ const StudentTransportPage = () => {
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
       <section className="relative h-[52vh] min-h-[340px] overflow-hidden rounded-xl border bg-muted sm:h-[65vh]" aria-label="Bus route map">
         <MapContainer center={center} zoom={13} className="h-full w-full" scrollWheelZoom>
-          <TileLayer url={meta?.map?.tileUrl ?? "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"} attribution={meta?.map?.tileAttribution ?? "© OpenStreetMap contributors"}/>
+          <TileLayer url={meta?.map?.tileUrl ?? "https://tile.openstreetmap.org/{z}/{x}/{y}.png"} attribution={meta?.map?.tileAttribution ?? "© OpenStreetMap contributors"}/>
           <Recenter position={busPosition}/>
           {stops.map((stop) => <CircleMarker key={stop.id} center={[stop.latitude, stop.longitude]} radius={selectedStopId === stop.id ? 8 : 6} pathOptions={{ color: selectedStopId === stop.id ? "#f59e0b" : "#2563eb", fillOpacity: 1 }} eventHandlers={{ click: () => setSelectedStopId(stop.id) }}><Popup><strong>{stop.sequence}. {stop.name}</strong></Popup></CircleMarker>)}
           {routeLine.length > 1 && <Polyline positions={routeLine} pathOptions={{ color: "#2563eb", weight: 4, opacity: 0.75 }}/>}

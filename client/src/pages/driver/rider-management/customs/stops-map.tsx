@@ -17,7 +17,7 @@ import { distanceKm } from "./location";
 import type { StopOption } from "./types";
 
 /** Fallbacks used until the fleet snapshot supplies map config. */
-const OSM_TILE = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+const OSM_TILE = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const OSM_ATTRIBUTION = "© OpenStreetMap";
 const FALLBACK_CENTER: [number, number] = [18.94, 96.43];
 
